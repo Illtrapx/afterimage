@@ -81,7 +81,7 @@ Resolution (both actions are simultaneous):
 
 Combat is deterministic for the MVP. Add Zama onchain encrypted randomness only if it provides clear gameplay value.
 
-[ASSUMPTION, confirm or change] In round 1, "opponent's previous action" is NONE, a sentinel that matches no real action. Document any change in `docs/GAMEPLAY.md`.
+In round 1, "opponent's previous action" is NONE, a sentinel that matches no real action. See `docs/GAMEPLAY.md` for the action encoding.
 
 ## Ghost strategy
 A Ghost has three ordered rules plus one default action. Each rule has an encrypted condition type, encrypted threshold and encrypted action.
@@ -222,7 +222,6 @@ Fill in once verified (do not guess):
 - Install: `npm ci`
 - Compile: `npx hardhat compile`
 - Test: `npx hardhat test` (MOCK)
-- Lint:
-- Deploy (Sepolia):
-- Frontend dev:
-- Frontend build:
+- Typecheck: `npm run typecheck`
+- Deploy (MOCK): `npx hardhat deploy --tags Afterimage`
+- Lint, Sepolia deployment and frontend commands are pending.

@@ -29,3 +29,22 @@ flowchart LR
     KMS -->|clear outcome and proof| Finalizer[Any finalizer]
     Finalizer -->|verify and record once| Game
 ```
+
+## Game contract
+
+`GhostRegistry.sol` owns the registry and immutable strategy versions. `Afterimage.sol` owns battles, round progression, result verification and public records. Both internal libraries are shared by the game and the measurement fixture. The split keeps ownership and encrypted input validation separate from combat, with a single deployed game contract and ABI.
+
+The ten encrypted strategy inputs are three ordered triples of condition, threshold and action, followed by the default action. Battles pin the participating Ghost versions when created. The API expects a 1-based round number for each advance, so retries intended for an already resolved round revert. The public status progresses from active to awaiting a result request, awaiting a proof and finalized. Anyone can request or finalize a result once the status permits it.
+
+At creation, the game derives a fresh encrypted zero from a protocol-generated handle for each fighter. It adds the known initial values to that zero. The values are always 100 health, 2 energy and the NONE action. The fresh handles isolate ACL grants and bind the derived outcome to the match. This use of encrypted randomness has no effect on combat decisions or values. Each masked round carries the previous fighter state into its selections. The two final health handles become operands in the outcome comparisons, preserving the battle association for proof verification.
+
+### Game contract samples (MOCK)
+
+These first-round samples include the game contract's state writes and ACL grants. Player vs Ghost includes verification and normalization of one encrypted player input. Gas is the receipt value for one sample.
+
+| Mode | Executor events | Total HCU | Maximum HCU depth | EVM gas |
+| --- | ---: | ---: | ---: | ---: |
+| Player vs Ghost | 119 | 5,419,448 | 1,085,000 | 1,813,176 |
+| Ghost vs Ghost | 171 | 7,609,448 | 1,085,000 | 2,372,724 |
+
+The integration suite checks the event count for all eight rounds, including rounds after a knockout. [Battle tests](../test/Battles.ts)
