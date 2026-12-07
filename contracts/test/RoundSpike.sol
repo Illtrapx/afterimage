@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 import {FHE, euint8, externalEuint8} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {StrategyEngine} from "../libraries/StrategyEngine.sol";
-import {CombatEngine} from "./CombatEngine.sol";
+import {CombatEngine} from "../libraries/CombatEngine.sol";
 
 /// @dev Benchmark fixture. Each participant submits an independent encrypted strategy once.
 contract RoundSpike is ZamaEthereumConfig {
