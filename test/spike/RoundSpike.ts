@@ -14,8 +14,8 @@ function report(receipt: ContractTransactionReceipt, rounds: number) {
       `${maxHCUDepth} max depth, ${receipt.gasUsed} gas. ${JSON.stringify(counts)}`,
   );
   expect(operations.length).to.equal(171 * rounds);
-  expect(globalHCU).to.be.within(1, 20_000_000);
-  expect(maxHCUDepth).to.be.within(1, 5_000_000);
+  expect(globalHCU).to.be.greaterThan(0).and.lessThan(20_000_000);
+  expect(maxHCUDepth).to.be.greaterThan(0).and.lessThan(5_000_000);
 }
 
 describe("MOCK | full round feasibility", function () {
