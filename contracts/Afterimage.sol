@@ -30,9 +30,16 @@ contract Afterimage is GhostRegistry {
         CombatEngine.Fighter right;
     }
 
+    struct Record {
+        uint256 wins;
+        uint256 losses;
+        uint256 draws;
+    }
+
     uint256 public battleCount;
     mapping(uint256 => Battle) private _battles;
     mapping(uint256 => BattleState) private _states;
+    mapping(uint256 => Record) private _records;
 
     error UnknownBattle();
     error SameOwner();
@@ -40,9 +47,12 @@ contract Afterimage is GhostRegistry {
     error WrongMode();
     error WrongStatus();
     error WrongRound();
+    error InvalidResult();
 
     event BattleCreated(uint256 indexed battleId, uint256 indexed leftGhost, uint256 indexed rightGhost);
     event RoundResolved(uint256 indexed battleId, uint8 round);
+    event BattleResultRequested(uint256 indexed battleId, bytes32 resultHandle);
+    event BattleFinalized(uint256 indexed battleId, Outcome outcome);
 
     function createBattle(uint256 rightGhostId) external returns (uint256) {
         return _createBattle(msg.sender, 0, 0, rightGhostId);
@@ -88,6 +98,61 @@ contract Afterimage is GhostRegistry {
         _resolveRound(id, battle, move);
     }
 
+    /// @notice Releases only the outcome after all eight rounds have resolved.
+    function requestBattleResult(uint256 id) external returns (bytes32 handle) {
+        Battle storage battle = _battle(id);
+        if (battle.status != Status.AwaitingRequest) revert WrongStatus();
+        BattleState storage state = _states[id];
+        euint8 rightOrDraw = FHE.select(
+            FHE.gt(state.right.health, state.left.health),
+            FHE.asEuint8(uint8(Outcome.Right)),
+            FHE.asEuint8(uint8(Outcome.Draw))
+        );
+        euint8 outcome = FHE.select(
+            FHE.gt(state.left.health, state.right.health),
+            FHE.asEuint8(uint8(Outcome.Left)),
+            rightOrDraw
+        );
+        // The two health handles are bound to this deployment, battle and side.
+        // Both comparisons incorporate them into the outcome's handle.
+        battle.resultHandle = outcome;
+        battle.status = Status.AwaitingProof;
+        FHE.allowThis(outcome);
+        FHE.makePubliclyDecryptable(outcome);
+        handle = FHE.toBytes32(outcome);
+        emit BattleResultRequested(id, handle);
+    }
+
+    function finalizeBattle(uint256 id, bytes calldata clearValues, bytes calldata proof) external {
+        Battle storage battle = _battle(id);
+        if (battle.status != Status.AwaitingProof) revert WrongStatus();
+        if (clearValues.length != 32) revert InvalidResult();
+        bytes32[] memory handles = new bytes32[](1);
+        handles[0] = FHE.toBytes32(battle.resultHandle);
+        FHE.checkSignatures(handles, clearValues, proof);
+
+        uint8 value = abi.decode(clearValues, (uint8));
+        if (value > uint8(Outcome.Right)) revert InvalidResult();
+        Outcome outcome = Outcome(value);
+        battle.outcome = outcome;
+        battle.status = Status.Finalized;
+        if (battle.leftGhost != 0) _record(battle.leftGhost, outcome, Outcome.Left);
+        _record(battle.rightGhost, outcome, Outcome.Right);
+        emit BattleFinalized(id, outcome);
+    }
+
+    function getLeaderboardStats(uint256 ghostId) external view returns (Record memory) {
+        _ghost(ghostId);
+        return _records[ghostId];
+    }
+
+    function _record(uint256 ghostId, Outcome outcome, Outcome side) private {
+        Record storage record = _records[ghostId];
+        if (outcome == Outcome.Draw) ++record.draws;
+        else if (outcome == side) ++record.wins;
+        else ++record.losses;
+    }
+
     function _createBattle(address leftOwner, uint256 leftGhost, uint256 leftVersion, uint256 rightGhost)
         private returns (uint256 id)
     {
@@ -98,24 +163,19 @@ contract Afterimage is GhostRegistry {
             leftOwner, right.owner, leftGhost, rightGhost, leftVersion, right.version,
             0, Status.Active, Outcome.Undecided, euint8.wrap(bytes32(0))
         );
-        _saveState(id, _battles[id], _initialFighter(id, 0), _initialFighter(id, 1));
+        _saveState(id, _battles[id], _initialFighter(), _initialFighter());
         emit BattleCreated(id, leftGhost, rightGhost);
     }
 
-    function _initialFighter(uint256 id, uint8 side) private returns (CombatEngine.Fighter memory) {
-        // The initial values are public. Salt their handles per deployment, battle, side and field
-        // so persistent ACLs on an equal-valued field cannot carry into a different context.
+    function _initialFighter() private returns (CombatEngine.Fighter memory) {
+        // Trivial encryption has reproducible handles. A fresh, contract-only handle
+        // keeps each fighter's ACL grants separate, even when the starting values are equal.
+        euint8 zero = FHE.min(FHE.randEuint8(), 0);
         return CombatEngine.Fighter(
-            _initialField(id, side, 0, 100),
-            _initialField(id, side, 1, 2),
-            _initialField(id, side, 2, CombatEngine.NONE)
+            FHE.add(zero, 100),
+            FHE.add(zero, 2),
+            FHE.add(zero, CombatEngine.NONE)
         );
-    }
-
-    function _initialField(uint256 id, uint8 side, uint8 field, uint8 value) private returns (euint8) {
-        uint256 domain = uint256(keccak256(abi.encode(address(this), id, side, field))) & ~uint256(255);
-        // Casting to euint8 retains the known initial value and creates a distinct handle.
-        return FHE.asEuint8(FHE.asEuint256(domain | value));
     }
 
     function _battle(uint256 id) private view returns (Battle storage battle) {
