@@ -1,6 +1,6 @@
 # Verified protocol and tooling facts
 
-Checked December 8, 2026. GitHub and the npm registry were reachable from the development machine. Zama’s documentation was readable through web access. **SEPOLIA** addresses below are published infrastructure configuration. AFTERIMAGE has no recorded Sepolia deployment or transaction in this run.
+Checked December 8, 2026. GitHub and the npm registry were reachable from the development machine. Zama’s documentation was readable through web access. **SEPOLIA** addresses below are published infrastructure configuration. AFTERIMAGE deployment and match receipts are recorded in [Deployment](DEPLOYMENT.md).
 
 ## Contract toolchain
 

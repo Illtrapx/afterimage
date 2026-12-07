@@ -12,7 +12,7 @@
 
 ## Test matrix
 
-All checks below run in the official Hardhat environment. **MOCK** passed 19 tests with zero skipped. **SEPOLIA** has no recorded deployment or verified game transaction. [Deployment status](DEPLOYMENT.md)
+All checks below run in the official Hardhat environment. **MOCK** passed 19 tests with zero skipped. **SEPOLIA** has a confirmed deployment and live transaction receipts. [Deployment status](DEPLOYMENT.md)
 
 | Requirement | MOCK coverage |
 | --- | --- |

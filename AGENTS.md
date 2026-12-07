@@ -224,4 +224,5 @@ Fill in once verified (do not guess):
 - Test: `npx hardhat test` (MOCK)
 - Typecheck: `npm run typecheck`
 - Deploy (MOCK): `npx hardhat deploy --tags Afterimage`
-- Lint, Sepolia deployment and frontend commands are pending.
+- Deploy (SEPOLIA): `npx hardhat deploy --network sepolia --tags Afterimage`
+- Lint and frontend commands are pending.

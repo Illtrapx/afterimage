@@ -8,7 +8,7 @@ AFTERIMAGE is a two-fighter strategy game on the Zama Protocol. A Ghost owner ch
 
 **MOCK** passed 19 tests covering encrypted combat, private decryption, both battle modes and proof-verified outcomes. [Test matrix and progress](docs/ROADMAP.md) · [Architecture and feasibility](docs/ARCHITECTURE.md)
 
-**SEPOLIA** has no recorded AFTERIMAGE deployment or game transaction. [Deployment and evidence](docs/DEPLOYMENT.md)
+**SEPOLIA** has a confirmed deployment and eight encrypted player moves. [Deployment and evidence](docs/DEPLOYMENT.md)
 
 ## Run locally
 

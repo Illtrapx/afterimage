@@ -1,12 +1,13 @@
 import type { DeployFunction } from "hardhat-deploy/types";
 
 const deployAfterimage: DeployFunction = async (hre) => {
-  if (hre.network.name !== "hardhat" || !hre.fhevm.isMock) {
-    throw new Error("This release script is configured for the local FHEVM mock.");
+  const live = hre.network.name === "sepolia" && (await hre.ethers.provider.getNetwork()).chainId === 11155111n;
+  if (!live && (hre.network.name !== "hardhat" || !hre.fhevm.isMock)) {
+    throw new Error("Unsupported deployment network.");
   }
   const { deployer } = await hre.getNamedAccounts();
   const deployment = await hre.deployments.deploy("Afterimage", { from: deployer, log: true });
-  console.log(`MOCK | Afterimage: ${deployment.address}`);
+  console.log(`${live ? "SEPOLIA" : "MOCK"} | Afterimage: ${deployment.address}`);
 };
 
 deployAfterimage.tags = ["Afterimage"];
