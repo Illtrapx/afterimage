@@ -10,6 +10,7 @@ import { abi, gameAddress } from "../lib/game";
 import { useGameTx } from "./useGameTx";
 type Props = {
   id: string;
+  autonomous: boolean;
   left: string;
   right: string;
   rounds: number;
@@ -75,6 +76,18 @@ function Controls(p: Props) {
       router.refresh();
     });
   }
+  function advance() {
+    void tx.run(async (_, send) => {
+      await send(
+        encodeFunctionData({
+          abi,
+          functionName: "advanceGhostBattle",
+          args: [BigInt(p.id), p.rounds + 1],
+        }),
+      );
+      router.refresh();
+    });
+  }
   function result() {
     void tx.run(async (progress, send) => {
       if (p.status === 1)
@@ -119,7 +132,11 @@ function Controls(p: Props) {
         </>
       )}
       {p.status === 0 &&
-        (left ? (
+        (p.autonomous ? (
+          <button disabled={tx.busy} onClick={advance}>
+            Advance round {p.rounds + 1}
+          </button>
+        ) : left ? (
           <>
             <h3>Choose your move for round {p.rounds + 1}</h3>
             <div className="moves">

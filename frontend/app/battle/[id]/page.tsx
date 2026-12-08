@@ -20,7 +20,14 @@ export default async function Page({
     functionName: "getBattle",
     args: [id],
   });
-  if (b.leftGhost !== 0n) notFound();
+  const autonomous = b.leftGhost !== 0n;
+  const leftGhost = autonomous
+    ? await rpc.readContract({
+        ...game,
+        functionName: "getGhost",
+        args: [b.leftGhost],
+      })
+    : null;
   const ghost = await rpc.readContract({
     ...game,
     functionName: "getGhost",
@@ -29,7 +36,9 @@ export default async function Page({
   const history = await battleHistory(id).catch(() => null);
   return (
     <section className="page">
-      <small>Player vs Ghost · Sepolia</small>
+      <small>
+        {autonomous ? "Ghost vs Ghost" : "Player vs Ghost"} · Sepolia
+      </small>
       <div className="spread">
         <h1>Battle #{String(id)}</h1>
         <Link href={"/proof/" + id}>Inspect proof ↗</Link>
@@ -37,18 +46,27 @@ export default async function Page({
       <div className="duel">
         <figure>
           <Portrait />
-          <figcaption>Challenger</figcaption>
+          <figcaption>
+            {leftGhost?.name ?? "Challenger"}
+            {autonomous && " · v" + b.leftVersion}
+          </figcaption>
         </figure>
         <strong>VS</strong>
         <figure>
           <Portrait opponent />
-          <figcaption>{ghost.name}</figcaption>
+          <figcaption>
+            {ghost.name} · v{String(b.rightVersion)}
+          </figcaption>
         </figure>
       </div>
       <div className="spread panel">
         <h2>
           {b.status === 3
-            ? ["Verified draw", "Challenger wins", "Ghost wins"][b.outcome]
+            ? [
+                "Verified draw",
+                leftGhost ? leftGhost.name + " wins" : "Challenger wins",
+                autonomous ? ghost.name + " wins" : "Ghost wins",
+              ][b.outcome]
             : b.status === 0
               ? "Round " + (b.roundsPlayed + 1)
               : "Awaiting result verification"}
@@ -58,6 +76,7 @@ export default async function Page({
         </span>
       </div>
       <Battle
+        autonomous={autonomous}
         id={String(id)}
         left={b.leftOwner}
         right={b.rightOwner}

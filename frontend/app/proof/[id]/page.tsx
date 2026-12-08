@@ -20,7 +20,6 @@ export default async function Proof({
     functionName: "getBattle",
     args: [id],
   });
-  if (b.leftGhost !== 0n) notFound();
   const history = await battleHistory(id);
   const evidence = await Promise.all(
     history.map(async (row) => {
@@ -51,8 +50,10 @@ export default async function Proof({
           {b.status === 3
             ? [
                 "Verified draw",
-                "Verified challenger win",
-                "Verified Ghost win",
+                b.leftGhost
+                  ? "Verified win for Ghost #" + b.leftGhost
+                  : "Verified challenger win",
+                "Verified win for Ghost #" + b.rightGhost,
               ][b.outcome]
             : "Result pending"}
         </h2>

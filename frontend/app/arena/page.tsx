@@ -47,6 +47,7 @@ export default async function Arena({
     <section className="page">
       <div className="spread">
         <h1>Ghost Arena</h1>
+        <Link href="/ghost-battles">Ghost vs Ghost</Link>
         <Link className="secondary" href="/lab">
           Create Ghost
         </Link>
