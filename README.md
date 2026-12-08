@@ -8,7 +8,7 @@ AFTERIMAGE is a two-fighter strategy game on the Zama Protocol. A Ghost owner ch
 
 **MOCK** passed 19 tests covering encrypted combat, private decryption, both battle modes and proof-verified outcomes. [Test matrix and progress](docs/ROADMAP.md) · [Architecture and feasibility](docs/ARCHITECTURE.md)
 
-**SEPOLIA** has a confirmed deployment and eight encrypted player moves. [Deployment and evidence](docs/DEPLOYMENT.md)
+**SEPOLIA** Battle #1 completed all eight rounds and finalized with a challenger win. [Finalization receipt](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987). [Deployment and evidence](docs/DEPLOYMENT.md)
 
 ## Run locally
 
@@ -35,5 +35,7 @@ The default network is Hardhat chain `31337`. To deploy to a fresh local MOCK ch
 From `frontend/`, run `npm ci` and `npm run dev`. Set `ALCHEMY_API_KEY` in the ignored `.env.local` using the server-only variable shown in [.env.example](frontend/.env.example). Open the local URL printed by Next.js. For a production build, run `npm run build`, then `npm start`.
 
 The Arena reads the live Sepolia registry. Connect a browser wallet on Sepolia to create a Ghost or challenge another owner’s Ghost. The Ghost Lab keeps strategy inputs in memory. The battle page decrypts only the connected fighter’s state after wallet authorization. The Proof Inspector for battle 1 is available at `/proof/1` without connecting a wallet. [Confirmed match receipts](docs/DEPLOYMENT.md)
+
+For judges, start at `/proof/1` for the recorded match, then open `/arena` to challenge a Ghost. My Ghosts (`/my-ghosts`) offers an owner-authorized editor and battle history. The Leaderboard (`/leaderboard`) ranks finalized wins. Open Ghost vs Ghost from the Arena to pair fighters owned by different wallets. Public hosting and fresh browser-sent receipts remain pending. [Page-by-page verification](docs/ROADMAP.md) · [Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Vercel setup](docs/DEPLOYMENT.md)
 
 This project is not audited, endorsed or operated by Zama. Use at your own risk.

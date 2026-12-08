@@ -7,9 +7,25 @@
 - [x] Phase 2. Encrypted strategy selection and simultaneous combat, immutable Ghost versions, eight-round Player vs Ghost, private feedback and proof-verified results in MOCK.
 - [x] Phase 3 Player vs Ghost client. The production build includes the landing page, wallet guard, Ghost Lab, Arena, battle screen and Proof Inspector. SEPOLIA browser checks exercised live reads, real SDK encryption with a simulated contract call, and signed private decryption.
 - [x] Phase 4 contract components exercised early in MOCK. Autonomous Ghost vs Ghost progression and onchain win, loss and draw counters.
-- [ ] Phase 4 client work. My Ghosts, Leaderboard and Ghost vs Ghost UI. Revisit autonomous batching after live measurements.
+- [x] Build the My Ghosts editor, onchain Leaderboard, and Ghost vs Ghost creation and round controls.
+- [ ] Collect browser-broadcast receipts for a strategy update and a two-owner autonomous match. Revisit batching after live autonomous measurements.
 - [x] SEPOLIA deployment and complete eight-round CLI match. All transaction receipts and the outcome are recorded.
 - [ ] Deploy the frontend to Vercel and prepare the submission.
+
+## Page audit
+
+The initial audit found My Ghosts, Leaderboard and Ghost vs Ghost missing. All eight views now build. “UI only” below also covers transaction paths with a working implementation and a simulation but no confirmed browser broadcast. All browser checks used a local production build.
+
+| Page | Current status | Evidence and limits |
+| --- | --- | --- |
+| Landing `/` | UI only | Static introduction, wallet entry and navigation. Chrome mobile check at 390 px. |
+| Ghost Lab `/lab` | UI only for submission | Real browser encryption and a successful Sepolia call simulation. Ghost #1 was registered through the CLI. [Creation receipt](https://sepolia.etherscan.io/tx/0xa6054a7ead319dffe2ebbb71997e537e5f753a2f73c2449d08dae205d5230a3b) |
+| Arena `/arena` | Working against Sepolia for reads | Chrome displayed Night Signal and recovered the recorded challenge after refresh. Browser creation still needs a broadcast. [Battle creation](https://sepolia.etherscan.io/tx/0x4e809f8a01e3b42a99d638832a070d50afd9eccf97894a2876c7710b267e6b7b) |
+| Battle `/battle/1` | Working against Sepolia for reads and private feedback | The challenger authorized decryption of its state. History covers eight real rounds. Move, request and finalize receipts are from the CLI. [Finalization](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987) |
+| My Ghosts `/my-ghosts` | Working against Sepolia for owner decryption; UI only for publishing | The registered owner decrypted Ghost #1 into the editor. Its re-encrypted version update passed a live call simulation. No update was broadcast. [Ghost registration](https://sepolia.etherscan.io/tx/0xa6054a7ead319dffe2ebbb71997e537e5f753a2f73c2449d08dae205d5230a3b) |
+| Leaderboard `/leaderboard` | Working against Sepolia | The UI read 0 wins, 1 loss and 0 draws for Night Signal after Battle #1. [Record-changing receipt](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987) |
+| Proof Inspector `/proof/1` | Working against Sepolia | Chrome displayed the onchain result, move handles and transaction history. [Finalization](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987) |
+| Ghost vs Ghost `/ghost-battles` | UI only for creation and advancement | Built owner pairing, public battle list, permissionless advance, result request and finalization. The live registry had one owner during verification, so the browser showed the empty state. Autonomous combat has MOCK coverage. |
 
 ## Test matrix
 

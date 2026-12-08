@@ -42,3 +42,22 @@ Battle 1 reached Finalized after eight rounds. Outcome 1 identifies the challeng
 For a Vercel release, select `frontend` as the root, use the Next.js preset, and configure the server-only `ALCHEMY_API_KEY`. The client uses a read-only RPC route for public game reads. The selected wallet handles signatures and broadcasts. Wallet keys stay with their owners.
 
 The final Chrome run also recovered battle 1 after reloading the Arena with its confirmed creation receipt in session storage. The mobile landing page fit a 390-pixel viewport. The configured Alchemy credential was absent from the public build assets.
+
+## Vercel hosting
+
+For a Git import, set **Root Directory** to `frontend`, **Framework Preset** to Next.js, **Node.js** to 22.x, **Install Command** to `npm ci`, and **Build Command** to `npm run build`. Keep the framework's output-directory default. The app serves dynamic routes and a server-side RPC endpoint. For a CLI upload from inside `frontend/`, that folder is already the project root. [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
+
+The only required app environment variable is `ALCHEMY_API_KEY`. Set it as a sensitive server variable in Production and in any Preview used for rehearsal. Redeploy after changing it. Local development reads `frontend/.env.local`. The browser receives the public Sepolia chain ID, contract address, ABI and same-origin RPC path. Deployment signer keys belong only in local Hardhat vars. [Vercel environment settings](https://vercel.com/docs/environment-variables)
+
+| Connection | Required capabilities |
+| --- | --- |
+| Browser → same-origin `POST /api/rpc` | Single JSON-RPC reads. The allowlist covers `eth_chainId`, `eth_blockNumber`, `eth_getBlockByNumber`, `eth_getTransactionReceipt`, `eth_getTransactionByHash`, `eth_getBalance`, `eth_getCode`, and `eth_call` to the game address. |
+| Browser → injected wallet | Connect, switch to chain 11155111, query Sepolia and FHE contracts, sign scoped typed data for private decryption, and estimate and broadcast user-approved transactions. Writes require Sepolia ETH. |
+| Browser → Zama services | HTTPS access to the testnet relayer, encryption parameters and SDK assets. Allow time for input proofs and public/private decryption. |
+| Next.js server → Alchemy | Ethereum Sepolia state reads, historical contract calls from deployment block 12291021 onward, per-block event logs and transaction lookup for battle history and proof inspection. |
+
+To rehearse locally, build and run from `frontend/` with `npm run build && npm start`. For a CLI release, authenticate with `vercel login`, then run `vercel link` inside `frontend/`, configure the server variable in that project and run `vercel deploy --prod`. The local upload excludes env files. Verify public access in a signed-out window, open `/proof/1`, compare the finalization hash with the table above, then run the live-match steps in the [demo script](DEMO_SCRIPT.md). Record the production URL and new receipts here after confirmation.
+
+The local production build passed after each of the three additional pages. Using the owner of Ghost #1, Chrome decrypted its registered strategy into the editor and simulated an encrypted version update. The wallet declined broadcast. Chrome also read its finalized loss from the Leaderboard. [Registration receipt](https://sepolia.etherscan.io/tx/0xa6054a7ead319dffe2ebbb71997e537e5f753a2f73c2449d08dae205d5230a3b) · [Finalization receipt](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987)
+
+A byte scan of `.next/static` and `public/` found no configured Alchemy credential, private RPC URL or demo signer key. Hosting and a wallet broadcast through the hosted origin still need verification.
