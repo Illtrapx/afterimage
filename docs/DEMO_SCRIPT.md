@@ -10,4 +10,4 @@
 
 ## Network demo · SEPOLIA
 
-Pending a funded deployment and verified battle receipts. [Deployment evidence](DEPLOYMENT.md)
+Open the local frontend and visit `/arena` to see Night Signal. Open `/battle/1` and `/proof/1` to show the eight rounds, challenger victory and onchain finalization. Connect the challenger wallet to demonstrate authorized private feedback. [SEPOLIA receipts](DEPLOYMENT.md)

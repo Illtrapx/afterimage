@@ -225,4 +225,4 @@ Fill in once verified (do not guess):
 - Typecheck: `npm run typecheck`
 - Deploy (MOCK): `npx hardhat deploy --tags Afterimage`
 - Deploy (SEPOLIA): `npx hardhat deploy --network sepolia --tags Afterimage`
-- Lint and frontend commands are pending.
+- Frontend (from `frontend/`): `npm ci`, `npm run dev`, `npm run build`, `npm start`.

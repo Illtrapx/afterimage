@@ -30,7 +30,7 @@ The current application SDK uses `@fhevm/sdk` 0.13.9 internally. The official Ha
 
 ## Client APIs for the frontend phase
 
-These names were checked against the 3.9.2 package declarations and source. Integration with a deployed AFTERIMAGE contract still needs a **SEPOLIA** transaction.
+These names were checked against the 3.9.2 package declarations and source. The [SEPOLIA match](DEPLOYMENT.md) exercised encrypted submission and public result verification against the deployed contract.
 
 | Task | API | Source |
 | --- | --- | --- |

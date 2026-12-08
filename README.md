@@ -30,6 +30,10 @@ The default network is Hardhat chain `31337`. To deploy to a fresh local MOCK ch
 - For result verification, replay protection and key handling, see the contract requirements. [Security](docs/SECURITY.md)
 - For dependency versions, APIs and protocol addresses, use the source-linked record. [Verified facts](docs/VERIFIED_FACTS.md)
 
-The static site preview contains the project footer. [Open the preview](frontend/index.html)
+## Run the frontend
+
+From `frontend/`, run `npm ci` and `npm run dev`. Set `ALCHEMY_API_KEY` in the ignored `.env.local` using the server-only variable shown in [.env.example](frontend/.env.example). Open the local URL printed by Next.js. For a production build, run `npm run build`, then `npm start`.
+
+The Arena reads the live Sepolia registry. Connect a browser wallet on Sepolia to create a Ghost or challenge another owner’s Ghost. The Ghost Lab keeps strategy inputs in memory. The battle page decrypts only the connected fighter’s state after wallet authorization. The Proof Inspector for battle 1 is available at `/proof/1` without connecting a wallet. [Confirmed match receipts](docs/DEPLOYMENT.md)
 
 This project is not audited, endorsed or operated by Zama. Use at your own risk.

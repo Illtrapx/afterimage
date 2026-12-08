@@ -5,10 +5,11 @@
 - [x] Phase 1. Verify the official sources and pins, scaffold Hardhat, compile and exercise encrypted input and owner ACLs in MOCK.
 - [x] Feasibility. Measure full two-Ghost rounds and confirm the enforced batch limit in MOCK.
 - [x] Phase 2. Encrypted strategy selection and simultaneous combat, immutable Ghost versions, eight-round Player vs Ghost, private feedback and proof-verified results in MOCK.
-- [ ] Phase 3. Build the playable Next.js client, configure wallets, wire up the current SDK and test encryption and decryption in the browser.
+- [x] Phase 3 Player vs Ghost client. The production build includes the landing page, wallet guard, Ghost Lab, Arena, battle screen and Proof Inspector. SEPOLIA browser checks exercised live reads, real SDK encryption with a simulated contract call, and signed private decryption.
 - [x] Phase 4 contract components exercised early in MOCK. Autonomous Ghost vs Ghost progression and onchain win, loss and draw counters.
-- [ ] Phase 4 client work. Leaderboard, Proof Inspector and browser end-to-end tests. Revisit autonomous batching after live measurements.
-- [ ] Phase 5. Fund a release signer, set up Sepolia RPC and deployment configuration, deploy, and record transaction evidence. Deploy the client to Vercel and prepare the submission.
+- [ ] Phase 4 client work. My Ghosts, Leaderboard and Ghost vs Ghost UI. Revisit autonomous batching after live measurements.
+- [x] SEPOLIA deployment and complete eight-round CLI match. All transaction receipts and the outcome are recorded.
+- [ ] Deploy the frontend to Vercel and prepare the submission.
 
 ## Test matrix
 
@@ -35,4 +36,4 @@ All checks below run in the official Hardhat environment. **MOCK** passed 19 tes
 | Repeated finalisation | `Battles.ts` checks a second finalisation reverts and leaves stats intact. |
 | Decryption proof verification | `Battles.ts` accepts authentic proofs and rejects a modified value, absent proof and a proof from an identical prior match. |
 
-The MOCK matrix has coverage for every listed requirement. The frontend, live protocol behavior and Sepolia costs remain open.
+The MOCK matrix has coverage for every listed requirement. SEPOLIA gas, executor events and calculated HCU for the live demo are recorded in [Deployment](DEPLOYMENT.md).

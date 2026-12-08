@@ -1,2 +1,5 @@
 import path from "node:path";
-export default {outputFileTracingRoot:path.resolve("."),devIndicators:false};
+export default {
+  outputFileTracingRoot: path.resolve("."),
+  devIndicators: false,
+};

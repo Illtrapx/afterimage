@@ -34,3 +34,11 @@ Battle 1 reached Finalized after eight rounds. Outcome 1 identifies the challeng
 | Round 8 | [0x11a68da6b4892b31f1b6395b2f985b6787a1e13aafc755da65053360cd00693e](https://sepolia.etherscan.io/tx/0x11a68da6b4892b31f1b6395b2f985b6787a1e13aafc755da65053360cd00693e) | 12291039 | 3582113 | 119 | 5419448 | 1085000 |
 | Request result | [0x538e2657f4086b32217db1b0513736044eba3f623b5b32ac2b5b8caf280eb484](https://sepolia.etherscan.io/tx/0x538e2657f4086b32217db1b0513736044eba3f623b5b32ac2b5b8caf280eb484) | 12291040 | 527309 | 7 | 228096 | 169000 |
 | Finalize result | [0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987) | 12291042 | 490518 | 0 | 0 | 0 |
+
+## Browser verification
+
+**SEPOLIA** was tested from a local production build in Chrome. The Arena returned the registered Ghost. The battle and proof pages showed the finalized outcome and transaction history. An injected test wallet submitted browser-encrypted Lab inputs for an `eth_call` simulation against the live contract and declined the subsequent broadcast. A scoped EIP-712 signature from the challenger enabled private decryption of its actual battle state. The table above contains the live transactions sent by the Node demo runner.
+
+For a Vercel release, select `frontend` as the root, use the Next.js preset, and configure the server-only `ALCHEMY_API_KEY`. The client uses a read-only RPC route for public game reads. The selected wallet handles signatures and broadcasts. Wallet keys stay with their owners.
+
+The final Chrome run also recovered battle 1 after reloading the Arena with its confirmed creation receipt in session storage. The mobile landing page fit a 390-pixel viewport. The configured Alchemy credential was absent from the public build assets.
