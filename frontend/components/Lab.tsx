@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { encodeFunctionData, parseEventLogs } from "viem";
 import { useZamaSDK } from "@zama-fhe/react-sdk";
@@ -13,6 +14,7 @@ const conditions = [
   "Opponent previously used",
   "Health above",
   "Always",
+  "Disabled",
 ];
 function Options({ items }: { items: string[] }) {
   return items.map((x, i) => (
@@ -21,9 +23,12 @@ function Options({ items }: { items: string[] }) {
     </option>
   ));
 }
-function Builder() {
+type Props = { ghost?: { id: string; version: string } };
+function Builder({ ghost }: Props) {
+  const router = useRouter();
+  const [revealed, setRevealed] = useState(false);
   const sdk = useZamaSDK(),
-    tx = useGameTx("lab");
+    tx = useGameTx(ghost ? "strategy-" + ghost.id : "lab");
   const [name, setName] = useState(""),
     [rules, setRules] = useState([
       [0, 30, 2],
@@ -38,15 +43,68 @@ function Builder() {
         if (i !== index) return r;
         const next = [...r];
         next[field] = value;
-        const cap = [100, 4, 3, 100, 0][next[0]];
+        const cap = [100, 4, 3, 100, 100, 100][next[0]];
         next[1] = Math.min(cap, Math.max(0, next[1]));
         return next;
       }),
     );
   }
+  if (ghost && !revealed)
+    return (
+      <div className="panel">
+        <button
+          disabled={tx.busy}
+          onClick={() =>
+            void tx.run(async (progress) => {
+              progress("Waiting for owner authorization…");
+              const strategy = await tx.client!.readContract({
+                address: gameAddress,
+                abi,
+                functionName: "getOwnStrategyHandles",
+                args: [BigInt(ghost.id), BigInt(ghost.version)],
+                account: tx.address,
+              });
+              const handles = strategy.rules
+                .flatMap((r) => [r.condition, r.threshold, r.action])
+                .concat(strategy.defaultAction);
+              const values = await sdk.decryption.decryptValues(
+                [...new Set(handles)].map((encryptedValue) => ({
+                  encryptedValue,
+                  contractAddress: gameAddress,
+                })),
+              );
+              const fields = handles.map((handle) => {
+                if (values[handle] === undefined)
+                  throw Error("Incomplete decryption");
+                return Number(values[handle]);
+              });
+              setRules([
+                fields.slice(0, 3),
+                fields.slice(3, 6),
+                fields.slice(6, 9),
+              ]);
+              setFallback(fields[9]);
+              setRevealed(true);
+              progress("Strategy decrypted on this device.");
+            })
+          }
+        >
+          Decrypt and edit strategy
+        </button>
+        <p role="status" className="notice">
+          {tx.message}
+        </p>
+        {tx.hash && (
+          <a href={"https://sepolia.etherscan.io/tx/" + tx.hash}>
+            View submission ↗
+          </a>
+        )}
+      </div>
+    );
   const valid =
-    name.trim().length > 0 &&
-    new TextEncoder().encode(name.trim()).length <= 64;
+    !!ghost ||
+    (name.trim().length > 0 &&
+      new TextEncoder().encode(name.trim()).length <= 64);
   return (
     <form
       onSubmit={(e) => {
@@ -63,15 +121,24 @@ function Builder() {
             })),
           });
           const [a, b, c, d, e, f, g, h, i, j] = encrypted.encryptedValues;
+          const inputs = [a, b, c, d, e, f, g, h, i, j] as const;
+          if (ghost) {
+            await send(
+              encodeFunctionData({
+                abi,
+                functionName: "updateGhostStrategy",
+                args: [BigInt(ghost.id), inputs, encrypted.inputProof],
+              }),
+            );
+            setRevealed(false);
+            router.refresh();
+            return;
+          }
           const receipt = await send(
             encodeFunctionData({
               abi,
               functionName: "createGhost",
-              args: [
-                name.trim(),
-                [a, b, c, d, e, f, g, h, i, j],
-                encrypted.inputProof,
-              ],
+              args: [name.trim(), inputs, encrypted.inputProof],
             }),
           );
           const event = parseEventLogs({
@@ -83,16 +150,18 @@ function Builder() {
         });
       }}
     >
-      <label>
-        Public Ghost name
-        <input
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={64}
-          placeholder="Name your Ghost"
-        />
-      </label>
+      {!ghost && (
+        <label>
+          Public Ghost name
+          <input
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={64}
+            placeholder="Name your Ghost"
+          />
+        </label>
+      )}
       {rules.map(([condition, threshold, action], i) => (
         <fieldset key={i} disabled={tx.busy}>
           <legend>Rule {i + 1}</legend>
@@ -117,7 +186,7 @@ function Builder() {
                 </select>
               </label>
             ) : (
-              condition !== 4 && (
+              condition < 4 && (
                 <label>
                   Threshold
                   <input
@@ -153,13 +222,15 @@ function Builder() {
         <summary>Preview private strategy</summary>
         {rules.map(([c, t, a], i) => (
           <p key={i}>
-            {i + 1}. {conditions[c]} {c === 2 ? actions[t] : c === 4 ? "" : t} →{" "}
+            {i + 1}. {conditions[c]} {c === 2 ? actions[t] : c >= 4 ? "" : t} →{" "}
             {actions[a]}
           </p>
         ))}
         <p>Otherwise → {actions[fallback]}</p>
       </details>
-      <button disabled={!valid || tx.busy}>Encrypt &amp; deploy</button>
+      <button disabled={!valid || tx.busy}>
+        {ghost ? "Encrypt & publish new version" : "Encrypt & deploy"}
+      </button>
       <p role="status" className="notice">
         {tx.message}
       </p>
@@ -176,11 +247,14 @@ function Builder() {
     </form>
   );
 }
-export default function Lab() {
+export default function Lab({ ghost }: Props) {
   return (
     <Guard>
       <PrivateSession>
-        <Builder />
+        <Builder
+          key={ghost ? ghost.id + "-" + ghost.version : "new"}
+          ghost={ghost}
+        />
       </PrivateSession>
     </Guard>
   );

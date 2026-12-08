@@ -22,6 +22,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <nav>
               <Link href="/lab">Ghost Lab</Link>
               <Link href="/arena">Arena</Link>
+              <Link href="/my-ghosts">My Ghosts</Link>
               <Link href="/proof/1">Proof Inspector</Link>
             </nav>
             <WalletButton />
