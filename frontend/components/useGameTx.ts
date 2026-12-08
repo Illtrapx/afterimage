@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getAccount } from "@wagmi/core";
 import { useAccount, usePublicClient, useWalletClient } from "wagmi";
 import { parseEventLogs, type Hex, type TransactionReceipt } from "viem";
@@ -23,6 +24,7 @@ export function readableError(error: unknown) {
   return "Request failed. Check the wallet and network, then retry.";
 }
 export function useGameTx(scope: string) {
+  const router = useRouter();
   const { address } = useAccount();
   const { data: wallet } = useWalletClient();
   const client = usePublicClient({ chainId: sepolia.id });
@@ -53,6 +55,7 @@ export function useGameTx(scope: string) {
           eventName: "BattleCreated",
           logs: receipt.logs,
         })[0];
+        if (receipt.status === "success") router.refresh();
         if (battle) setCreatedBattle(String(battle.args.battleId));
         setMessage(
           receipt.status === "success"
@@ -72,7 +75,7 @@ export function useGameTx(scope: string) {
     return () => {
       current = false;
     };
-  }, [key, client]);
+  }, [key, client, router]);
   function check() {
     const a = getAccount(config);
     if (a.address !== address || a.chainId !== sepolia.id)

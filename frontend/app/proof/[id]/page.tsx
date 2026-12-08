@@ -20,6 +20,7 @@ export default async function Proof({
     functionName: "getBattle",
     args: [id],
   });
+  if (b.leftGhost !== 0n) notFound();
   const history = await battleHistory(id);
   const evidence = await Promise.all(
     history.map(async (row) => {

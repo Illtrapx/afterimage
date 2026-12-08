@@ -20,6 +20,7 @@ export default async function Page({
     functionName: "getBattle",
     args: [id],
   });
+  if (b.leftGhost !== 0n) notFound();
   const ghost = await rpc.readContract({
     ...game,
     functionName: "getGhost",
