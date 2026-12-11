@@ -14,7 +14,7 @@ Run `npx hardhat deploy --tags Afterimage` from the root. The script deploys to 
 4. Deploy the tested game artifact and record the successful receipt, contract address, transaction hash, block number, commit and compiler version. Verify the deployed bytecode against the build.
 5. Use two separate accounts to exercise strategy creation, authorised private decryption, all eight battle rounds and proof-verified finalisation. Record the real transaction hashes and an explorer link for each claimed SEPOLIA result. Keep strategies, moves and decrypted private state out of public logs.
 
-Deploy with `npx hardhat deploy --network sepolia --tags Afterimage`. The live demo runner is `node scripts/sepolia-match.mjs`. It resumes confirmed and pending transactions from the local deployment directory. Keep that directory between runs. The Vercel URL is pending. A local MOCK transaction hash only identifies data inside the local test process.
+Deploy with `npx hardhat deploy --network sepolia --tags Afterimage`. The live demo runner is `node scripts/sepolia-match.mjs`. It resumes confirmed and pending transactions from the local deployment directory. Keep that directory between runs. A local MOCK transaction hash only identifies data inside the local test process.
 
 ## SEPOLIA Player vs Ghost demo
 
@@ -45,6 +45,8 @@ The final Chrome run also recovered battle 1 after reloading the Arena with its 
 
 ## Vercel hosting
 
+The public judge URL is [afterimage-lake.vercel.app](https://afterimage-lake.vercel.app). The production build used frontend source from commit `9832191fb34095a93cba8120d4af14466f9c4170`. The linked Vercel project used its default Node.js 26.x setting. The local build and Hardhat suite were checked with Node.js 22. A signed-out browser can open the Arena and the Battle #1 proof. The public RPC route reports Sepolia chain 11155111. [Vercel deployment](https://vercel.com/kartiks-projects-ec075105/afterimage/6Adv5acSvzKfkrNXxwk3XSfNDNtU) · [Battle #1 proof](https://afterimage-lake.vercel.app/proof/1)
+
 For a Git import, set **Root Directory** to `frontend`, **Framework Preset** to Next.js, **Node.js** to 22.x, **Install Command** to `npm ci`, and **Build Command** to `npm run build`. Keep the framework's output-directory default. The app serves dynamic routes and a server-side RPC endpoint. For a CLI upload from inside `frontend/`, that folder is already the project root. [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
 
 The only required app environment variable is `ALCHEMY_API_KEY`. Set it as a sensitive server variable in Production and in any Preview used for rehearsal. Redeploy after changing it. Local development reads `frontend/.env.local`. The browser receives the public Sepolia chain ID, contract address, ABI and same-origin RPC path. Deployment signer keys belong only in local Hardhat vars. [Vercel environment settings](https://vercel.com/docs/environment-variables)
@@ -60,4 +62,25 @@ To rehearse locally, build and run from `frontend/` with `npm run build && npm s
 
 The local production build passed after each of the three additional pages. Using the owner of Ghost #1, Chrome decrypted its registered strategy into the editor and simulated an encrypted version update. The wallet declined broadcast. Chrome also read its finalized loss from the Leaderboard. [Registration receipt](https://sepolia.etherscan.io/tx/0xa6054a7ead319dffe2ebbb71997e537e5f753a2f73c2449d08dae205d5230a3b) · [Finalization receipt](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987)
 
-A byte scan of `.next/static` and `public/` found no configured Alchemy credential, private RPC URL or demo signer key. Hosting and a wallet broadcast through the hosted origin still need verification.
+A byte scan of `.next/static` and `public/` found no configured Alchemy credential, private RPC URL or demo signer key.
+
+
+## SEPOLIA hosted match · Battle #2
+
+The Vercel production frontend submitted the entire Player vs Ghost match against the existing Ghost #1, Night Signal. Headless Chrome used an injected Sepolia test wallet. The browser built all eight encrypted moves and obtained the public decryption proof. After round 1, the challenger signed a scoped authorization and decrypted its own feedback in the browser. After round 8, the contract accepted the proof and finalized outcome 2, a win for Night Signal. The hosted Proof Inspector showed all 11 match receipts. [Battle #2](https://afterimage-lake.vercel.app/battle/2) · [Proof Inspector](https://afterimage-lake.vercel.app/proof/2)
+
+All 11 receipts succeeded on Sepolia. Each round used 119 executor events and 3,581,859–3,582,109 gas. Total HCU and depth are calculated from the executor events using the pinned metering schedule.
+
+| Step | Transaction | Block | Gas used | Executor events | Calculated HCU | Calculated depth |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Create battle | [0x9dabe0bd3a112dcb15acd4eb321abb3cf3e717bb9cf07dfa7af76872dfd1c059](https://sepolia.etherscan.io/tx/0x9dabe0bd3a112dcb15acd4eb321abb3cf3e717bb9cf07dfa7af76872dfd1c059) | 12315146 | 2821190 | 10 | 718000 | 191000 |
+| Round 1 | [0xd1347e95bc0b9a5026a8bc471a97be72b58936885e16a0d10a27d14a69728cf8](https://sepolia.etherscan.io/tx/0xd1347e95bc0b9a5026a8bc471a97be72b58936885e16a0d10a27d14a69728cf8) | 12315148 | 3581871 | 119 | 5419448 | 1085000 |
+| Round 2 | [0xcf93e1ec2d0be35dbf4b2ae66d55696a91bdf705a07c76118cffae0ff43595c4](https://sepolia.etherscan.io/tx/0xcf93e1ec2d0be35dbf4b2ae66d55696a91bdf705a07c76118cffae0ff43595c4) | 12315150 | 3581859 | 119 | 5419448 | 1085000 |
+| Round 3 | [0x1f0d4522a3892dc47a8fd4cb23c5d5c3355b71281c7fb31d961b44bf745fd6ec](https://sepolia.etherscan.io/tx/0x1f0d4522a3892dc47a8fd4cb23c5d5c3355b71281c7fb31d961b44bf745fd6ec) | 12315152 | 3581859 | 119 | 5419448 | 1085000 |
+| Round 4 | [0x68a5945975c4c30d29d62610b156a45758c0235b706782cf0037fdd7b93b3a02](https://sepolia.etherscan.io/tx/0x68a5945975c4c30d29d62610b156a45758c0235b706782cf0037fdd7b93b3a02) | 12315153 | 3581883 | 119 | 5419448 | 1085000 |
+| Round 5 | [0xa3da3574ed00fe2ba194559877411208b8a395b2fa746b348160d017e4292f18](https://sepolia.etherscan.io/tx/0xa3da3574ed00fe2ba194559877411208b8a395b2fa746b348160d017e4292f18) | 12315155 | 3581883 | 119 | 5419448 | 1085000 |
+| Round 6 | [0xbdce619d9b72c2c3117b984f28de95a338dcfe89ca697f1c9e736a9b2b9795c2](https://sepolia.etherscan.io/tx/0xbdce619d9b72c2c3117b984f28de95a338dcfe89ca697f1c9e736a9b2b9795c2) | 12315156 | 3581871 | 119 | 5419448 | 1085000 |
+| Round 7 | [0x21d1b371d9fca0d72fd06f64146c0df7cc42c6687f18d3491119cadcc02f242b](https://sepolia.etherscan.io/tx/0x21d1b371d9fca0d72fd06f64146c0df7cc42c6687f18d3491119cadcc02f242b) | 12315158 | 3581879 | 119 | 5419448 | 1085000 |
+| Round 8 | [0xdf7ac55dd29261f09215ba4a32b93d2717ae17d678b151fa58d180f554e3ba21](https://sepolia.etherscan.io/tx/0xdf7ac55dd29261f09215ba4a32b93d2717ae17d678b151fa58d180f554e3ba21) | 12315159 | 3582109 | 119 | 5419448 | 1085000 |
+| Request result | [0x9c9d34e60b6fe62bd8f1c55a9219103ff596bccb936cf09d7b6a2185f71cb363](https://sepolia.etherscan.io/tx/0x9c9d34e60b6fe62bd8f1c55a9219103ff596bccb936cf09d7b6a2185f71cb363) | 12315161 | 527305 | 7 | 228096 | 169000 |
+| Finalize result | [0x9c4d2984149d055403bb34e846545b3c71780789e4349b2914bd1868f6ec01dc](https://sepolia.etherscan.io/tx/0x9c4d2984149d055403bb34e846545b3c71780789e4349b2914bd1868f6ec01dc) | 12315162 | 490563 | 0 | 0 | 0 |

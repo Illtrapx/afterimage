@@ -7,10 +7,10 @@ Use the current coverage and deployment records when preparing the competition s
 - [x] Record the SEPOLIA deployment and match transaction hashes and check them against their receipts. [Deployment](DEPLOYMENT.md)
 - [x] Verify a production build after each missing UI feature and scan public assets for configured credentials. [Hosting settings](DEPLOYMENT.md)
 - [x] Audit all eight pages and distinguish live reads, simulated writes and confirmed transactions. [Page audit](ROADMAP.md)
-- [ ] Publish the Vercel production URL and check that judges can open Battle #1 and its proof without a wallet or a hosting login.
-- [ ] Play a fresh Player vs Ghost match from the hosted UI and record its creation, eight moves, request and finalization receipts.
+- [x] Publish the Vercel production URL and check that judges can open Battle #1 and its proof without a wallet or a hosting login.
+- [x] Play a fresh Player vs Ghost match from the hosted UI and record its creation, eight moves, request and finalization receipts. [Battle #2 proof](https://afterimage-lake.vercel.app/proof/2)
 - [ ] Demonstrate a private strategy, an offline owner, an eight-round battle and proof-verified finalisation, with the correct environment label. [Demo script](DEMO_SCRIPT.md)
-- [ ] Link the delivered site and confirm its footer and README carry the required disclaimer.
+- [x] Link the delivered site and confirm its footer and README carry the required disclaimer. [Judge site](https://afterimage-lake.vercel.app)
 - [ ] Record a three-minute pitch with a real person presenting and speaking.
 - [ ] Publish an X post introducing AFTERIMAGE.
 - [ ] Verify that submission media reveal only intended public data or deliberately disclosed demo fixtures.

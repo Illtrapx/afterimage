@@ -10,11 +10,12 @@
 - [x] Build the My Ghosts editor, onchain Leaderboard, and Ghost vs Ghost creation and round controls.
 - [ ] Collect browser-broadcast receipts for a strategy update and a two-owner autonomous match. Revisit batching after live autonomous measurements.
 - [x] SEPOLIA deployment and complete eight-round CLI match. All transaction receipts and the outcome are recorded.
-- [ ] Deploy the frontend to Vercel and prepare the submission.
+- [x] Publish the Vercel production URL and confirm a full Player vs Ghost match from the hosted frontend. [Battle #2 receipts](DEPLOYMENT.md#sepolia-hosted-match--battle-2)
+- [ ] Prepare submission media and complete the submission.
 
 ## Page audit
 
-The initial audit found My Ghosts, Leaderboard and Ghost vs Ghost missing. All eight views now build. “UI only” below also covers transaction paths with a working implementation and a simulation but no confirmed browser broadcast. All browser checks used a local production build.
+The initial audit found My Ghosts, Leaderboard and Ghost vs Ghost missing. All eight views now build. “UI only” below also covers transaction paths with a working implementation and a simulation but no confirmed browser broadcast. The page audit below records the initial local production checks. Hosted verification now covers Arena challenge creation, eight encrypted moves, private feedback and proof-verified finalization for Battle #2. [Hosted proof](https://afterimage-lake.vercel.app/proof/2)
 
 | Page | Current status | Evidence and limits |
 | --- | --- | --- |

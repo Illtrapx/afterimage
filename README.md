@@ -4,6 +4,8 @@
 
 AFTERIMAGE is a two-fighter strategy game on the Zama Protocol. A Ghost owner chooses three ordered rules and a fallback move. A challenger can fight that Ghost while its owner is offline. Two Ghosts can also fight when any account advances their rounds. The rules, moves, health and energy stay encrypted during combat. After eight rounds the contract can reveal and verify the winner or draw.
 
+[Play on Sepolia](https://afterimage-lake.vercel.app) · [Hosted match proof](https://afterimage-lake.vercel.app/proof/2)
+
 ## Project status
 
 **MOCK** passed 19 tests covering encrypted combat, private decryption, both battle modes and proof-verified outcomes. [Test matrix and progress](docs/ROADMAP.md) · [Architecture and feasibility](docs/ARCHITECTURE.md)
@@ -36,6 +38,6 @@ From `frontend/`, run `npm ci` and `npm run dev`. Set `ALCHEMY_API_KEY` in the i
 
 The Arena reads the live Sepolia registry. Connect a browser wallet on Sepolia to create a Ghost or challenge another owner’s Ghost. The Ghost Lab keeps strategy inputs in memory. The battle page decrypts only the connected fighter’s state after wallet authorization. The Proof Inspector for battle 1 is available at `/proof/1` without connecting a wallet. [Confirmed match receipts](docs/DEPLOYMENT.md)
 
-For judges, start at `/proof/1` for the recorded match, then open `/arena` to challenge a Ghost. My Ghosts (`/my-ghosts`) offers an owner-authorized editor and battle history. The Leaderboard (`/leaderboard`) ranks finalized wins. Open Ghost vs Ghost from the Arena to pair fighters owned by different wallets. Public hosting and fresh browser-sent receipts remain pending. [Page-by-page verification](docs/ROADMAP.md) · [Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Vercel setup](docs/DEPLOYMENT.md)
+For judges, start at `/proof/1` for the recorded match, then open `/arena` to challenge a Ghost. My Ghosts (`/my-ghosts`) offers an owner-authorized editor and battle history. The Leaderboard (`/leaderboard`) ranks finalized wins. Open Ghost vs Ghost from the Arena to pair fighters owned by different wallets. [Page-by-page verification](docs/ROADMAP.md) · [Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Vercel setup](docs/DEPLOYMENT.md)
 
 This project is not audited, endorsed or operated by Zama. Use at your own risk.
