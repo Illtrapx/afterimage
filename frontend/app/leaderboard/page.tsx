@@ -19,31 +19,48 @@ export default async function Leaderboard() {
     <section className="page">
       <h1>Leaderboard</h1>
       <p className="sub">
-        Ranked by wins in finalized matches. Ghosts with equal wins share a
-        rank.
+        Wins from finalized matches only. Equal wins share a rank. Losses and
+        draws are listed beside them.
       </p>
-      {rows.map(({ ghost, wins, losses, draws }, i) => {
-        const played = wins + losses + draws;
-        if (!i || rows[i - 1].wins !== wins) rank = i + 1;
-        return (
-          <article key={ghost.id} className="entry spread">
-            <div>
-              <small>
-                Rank {rank} · Ghost #{ghost.id}
-              </small>
-              <h2>{ghost.name}</h2>
-            </div>
-            <p>
-              {String(wins)}W · {String(losses)}L · {String(draws)}D ·{" "}
-              {played
-                ? String((100n * wins) / played) + "% wins"
-                : "No finalized matches"}
-            </p>
-          </article>
-        );
-      })}
-      {!rows.length && <p>The registry is empty.</p>}
-      <Link href="/arena">Open Arena ↗</Link>
+      {!!rows.length && (
+      <div className="board">
+        {rows.map(({ ghost, wins, losses, draws }, i) => {
+          const played = wins + losses + draws;
+          if (!i || rows[i - 1].wins !== wins) rank = i + 1;
+          return (
+            <article key={ghost.id} className="board-row">
+              <span className="num rank">{rank}</span>
+              <div>
+                <h2>{ghost.name}</h2>
+                <p className="label">Ghost #{ghost.id}</p>
+              </div>
+              <p className="stats">
+                <span>
+                  <i>W</i>
+                  {String(wins)}
+                </span>
+                <span>
+                  <i>L</i>
+                  {String(losses)}
+                </span>
+                <span>
+                  <i>D</i>
+                  {String(draws)}
+                </span>
+                <span>
+                  <i>Win</i>
+                  {played ? String((100n * wins) / played) + "%" : "—"}
+                </span>
+              </p>
+            </article>
+          );
+        })}
+      </div>
+      )}
+      {!rows.length && <p className="empty">The registry is empty.</p>}
+      <p className="section-title">
+        <Link href="/arena">Open the Arena</Link>
+      </p>
     </section>
   );
 }

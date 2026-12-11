@@ -22,16 +22,18 @@ export default function GhostDuel({ ghosts }: { ghosts: Ghost[] }) {
 
   if (!owned.length)
     return (
-      <p>
-        <Link href="/lab">Create a Ghost</Link> to start an autonomous battle.
-      </p>
+      <div className="empty">
+        <p>
+          <Link href="/lab">Create a Ghost</Link> before starting a match.
+        </p>
+      </div>
     );
   if (!opponents.length)
     return (
-      <p>
-        A Ghost from a different owner must register before you can start a
-        duel.
-      </p>
+      <div className="empty">
+        <p>You need a Ghost owned by someone else.</p>
+        <p>Ask another wallet to register one, then come back.</p>
+      </div>
     );
   const leftId = left || owned[0].id;
   const rightId = right || opponents[0].id;
@@ -78,12 +80,12 @@ export default function GhostDuel({ ghosts }: { ghosts: Ghost[] }) {
           })
         }
       >
-        Start Ghost vs Ghost
+        Start the match
       </button>
       <p role="status">{tx.message}</p>
       {tx.hash && (
         <a href={"https://sepolia.etherscan.io/tx/" + tx.hash}>
-          View submitted transaction ↗
+          View submitted transaction
         </a>
       )}
       {tx.createdBattle && (
