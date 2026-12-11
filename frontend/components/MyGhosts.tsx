@@ -25,22 +25,28 @@ export default function MyGhosts({ ghosts, battles }: Props) {
           (b) => b.left === g.id || b.right === g.id,
         );
         return (
-          <article className="entry" key={g.id}>
-            <small>
-              Ghost #{g.id} · Version {String(g.version)}
-            </small>
-            <h2>{g.name}</h2>
-            <Lab ghost={{ id: g.id, version: String(g.version) }} />
-            <h3>Battle history</h3>
-            {matches.length ? (
-              matches.map((b) => (
-                <p key={b.id}>
-                  <Link href={"/battle/" + b.id}>Battle #{b.id} ↗</Link>
-                </p>
-              ))
-            ) : (
-              <p>No battles yet.</p>
-            )}
+          <article className="ghost-file" key={g.id}>
+            <div>
+              <p className="label">
+                Ghost #{g.id} · Version {String(g.version)}
+              </p>
+              <h2>{g.name}</h2>
+            </div>
+            <div className="matches">
+              <h3>Matches</h3>
+              {matches.length ? (
+                matches.map((b) => (
+                  <Link key={b.id} href={"/battle/" + b.id}>
+                    Battle #{b.id}
+                  </Link>
+                ))
+              ) : (
+                <p>No matches yet.</p>
+              )}
+            </div>
+            <div className="editor">
+              <Lab ghost={{ id: g.id, version: String(g.version) }} />
+            </div>
           </article>
         );
       })}

@@ -21,6 +21,10 @@ export default async function Page() {
   return (
     <section className="page">
       <h1>My Ghosts</h1>
+      <p className="sub">
+        Ghosts this wallet owns. Decrypt a strategy here to edit it. A new
+        version does not change a match that has already started.
+      </p>
       <MyGhosts ghosts={ghosts} battles={battles.reverse()} />
     </section>
   );

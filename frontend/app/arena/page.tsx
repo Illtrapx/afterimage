@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { chain, game, idFromRoute } from "../../lib/chain";
+import { shortHash } from "../../lib/format";
 import Challenge from "../../components/Challenge";
+
 export const dynamic = "force-dynamic";
+
 async function roster(page: bigint) {
   const rpc = chain(),
     blockNumber = await rpc.getBlockNumber();
@@ -36,6 +39,7 @@ async function roster(page: bigint) {
   );
   return { count, rows };
 }
+
 export default async function Arena({
   searchParams,
 }: {
@@ -45,15 +49,20 @@ export default async function Arena({
   const data = await roster(page).catch(() => null);
   return (
     <section className="page">
-      <div className="spread">
+      <div className="page-head">
         <h1>Ghost Arena</h1>
-        <Link href="/ghost-battles">Ghost vs Ghost</Link>
-        <Link className="secondary" href="/lab">
-          Create Ghost
-        </Link>
+        <div className="page-actions">
+          <Link className="secondary" href="/ghost-battles">
+            Ghost vs Ghost
+          </Link>
+          <Link className="button" href="/lab">
+            Create Ghost
+          </Link>
+        </div>
       </div>
       <p className="sub">
-        Challenge a registered Ghost on Sepolia. Its owner can be offline.
+        Pick a Ghost and start a match on Sepolia. The owner does not have to
+        be online, and you do not get to read the rules.
       </p>
       {!data ? (
         <p role="alert">
@@ -61,47 +70,52 @@ export default async function Arena({
         </p>
       ) : (
         <>
-          {data.rows.map(({ id, ghost, stats }) => {
-            const total = stats.wins + stats.losses + stats.draws;
-            return (
-              <article key={String(id)} className="entry spread">
-                <div>
-                  <small>
-                    Ghost #{String(id)} · Encrypted strategy v
-                    {String(ghost.version)}
-                  </small>
+          <div className="roster">
+            {data.rows.map(({ id, ghost, stats }) => {
+              const total = stats.wins + stats.losses + stats.draws;
+              return (
+                <article key={String(id)} className="ghost-card">
+                  <p className="label">
+                    Ghost #{String(id)} · Strategy v{String(ghost.version)}
+                  </p>
                   <h2>{ghost.name}</h2>
-                  <p className="meta">
+                  <p>
                     Owner{" "}
                     <a
+                      className="num"
                       href={
                         "https://sepolia.etherscan.io/address/" + ghost.owner
                       }
+                      title={ghost.owner}
                     >
-                      {ghost.owner.slice(0, 8)}…{ghost.owner.slice(-6)}
+                      {shortHash(ghost.owner)}
                     </a>
                   </p>
-                  <p>
+                  <p className="record num">
                     {String(stats.wins)}W · {String(stats.losses)}L ·{" "}
-                    {String(stats.draws)}D ·{" "}
+                    {String(stats.draws)}D
                     {total
-                      ? String((stats.wins * 100n) / total) + "% wins"
-                      : "Unranked"}
+                      ? " · " + String((stats.wins * 100n) / total) + "% wins"
+                      : " · No finalized matches"}
                   </p>
-                </div>
-                <div>
-                  <Challenge id={String(id)} owner={ghost.owner} />
-                </div>
-              </article>
-            );
-          })}
-          {!data.rows.length && <p>No Ghosts on this page.</p>}
+                  <div className="challenge">
+                    <Challenge id={String(id)} owner={ghost.owner} />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          {!data.rows.length && <p className="empty">No Ghosts on this page.</p>}
           <div className="buttons">
             {page > 1n && (
-              <Link href={"/arena?page=" + (page - 1n)}>Newer Ghosts</Link>
+              <Link className="secondary" href={"/arena?page=" + (page - 1n)}>
+                Newer Ghosts
+              </Link>
             )}
             {page * 12n < data.count && (
-              <Link href={"/arena?page=" + (page + 1n)}>Older Ghosts</Link>
+              <Link className="secondary" href={"/arena?page=" + (page + 1n)}>
+                Older Ghosts
+              </Link>
             )}
           </div>
         </>

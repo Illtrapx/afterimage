@@ -89,7 +89,7 @@ function Builder({ ghost }: Props) {
             })
           }
         >
-          Decrypt and edit strategy
+          Decrypt strategy
         </button>
         <p role="status" className="notice">
           {tx.message}
@@ -106,6 +106,7 @@ function Builder({ ghost }: Props) {
     (name.trim().length > 0 &&
       new TextEncoder().encode(name.trim()).length <= 64);
   return (
+    <div className="composer">
     <form
       onSubmit={(e) => {
         e.preventDefault();
@@ -152,20 +153,20 @@ function Builder({ ghost }: Props) {
     >
       {!ghost && (
         <label>
-          Public Ghost name
+          Name
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={64}
-            placeholder="Name your Ghost"
+            placeholder="Shown in the arena"
           />
         </label>
       )}
       {rules.map(([condition, threshold, action], i) => (
         <fieldset key={i} disabled={tx.busy}>
           <legend>Rule {i + 1}</legend>
-          <div className="row">
+          <div className="rule">
             <label>
               If
               <select
@@ -212,31 +213,21 @@ function Builder({ ghost }: Props) {
           </div>
         </fieldset>
       ))}
-      <label>
-        Otherwise
+      <label className="fallback">
+        Fallback
         <select value={fallback} onChange={(e) => setFallback(+e.target.value)}>
           <Options items={actions} />
         </select>
       </label>
-      <details className="panel">
-        <summary>Preview private strategy</summary>
-        {rules.map(([c, t, a], i) => (
-          <p key={i}>
-            {i + 1}. {conditions[c]} {c === 2 ? actions[t] : c >= 4 ? "" : t} →{" "}
-            {actions[a]}
-          </p>
-        ))}
-        <p>Otherwise → {actions[fallback]}</p>
-      </details>
       <button disabled={!valid || tx.busy}>
-        {ghost ? "Encrypt & publish new version" : "Encrypt & deploy"}
+        {ghost ? "Encrypt and publish new version" : "Encrypt and deploy"}
       </button>
       <p role="status" className="notice">
         {tx.message}
       </p>
       {tx.hash && (
         <a href={"https://sepolia.etherscan.io/tx/" + tx.hash}>
-          View submission ↗
+          View submission
         </a>
       )}
       {id && (
@@ -245,6 +236,23 @@ function Builder({ ghost }: Props) {
         </p>
       )}
     </form>
+    <aside className="dossier" aria-label="Strategy draft">
+      <p className="label">Draft on this device</p>
+      <ol>
+        {rules.map(([c, t, a], i) => (
+          <li key={i}>
+            {i + 1}. {conditions[c]} {c === 2 ? actions[t] : c >= 4 ? "" : t}
+            {" → "}
+            {actions[a]}
+          </li>
+        ))}
+        <li>Fallback → {actions[fallback]}</li>
+      </ol>
+      <p className="hint">
+        This draft stays in the browser until you encrypt it.
+      </p>
+    </aside>
+    </div>
   );
 }
 export default function Lab({ ghost }: Props) {

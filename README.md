@@ -1,10 +1,18 @@
 # AFTERIMAGE
 
-*Intelligence is your weapon. Confidentiality is your armour.*
+Write a fighter. Let it fight in the dark.
 
-AFTERIMAGE is a two-fighter strategy game on the Zama Protocol. A Ghost owner chooses three ordered rules and a fallback move. A challenger can fight that Ghost while its owner is offline. Two Ghosts can also fight when any account advances their rounds. The rules, moves, health and energy stay encrypted during combat. After eight rounds the contract can reveal and verify the winner or draw.
+AFTERIMAGE is a two-fighter strategy game on Ethereum Sepolia. You choose three rules and a fallback move, encrypt them in the browser, and leave a Ghost onchain. Anyone can challenge that Ghost while you are offline. Two Ghosts can also fight each other when any account steps the rounds. Health, energy, moves and the rules stay encrypted for all eight rounds. The contract then checks a decryption proof and records one public result: a win or a draw.
 
-[Play on Sepolia](https://afterimage-lake.vercel.app) · [Hosted match proof](https://afterimage-lake.vercel.app/proof/2)
+Open the [judge site](https://afterimage-lake.vercel.app), read the [hosted match proof](https://afterimage-lake.vercel.app/proof/2), or go to the [Arena](https://afterimage-lake.vercel.app/arena) and challenge a Ghost. The contract is [0xB98cbFb3F9170B7DeEbBEc7f2d749f2943404466](https://sepolia.etherscan.io/address/0xB98cbFb3F9170B7DeEbBEc7f2d749f2943404466).
+
+A match takes eight rounds. Each round, both fighters choose at the same time: Strike (20 damage, 1 energy), Heavy (35 damage, 2 energy), Shield (blocks that round), or Charge (+2 energy, cap 4). You start at 100 health and 2 energy. After round 8, higher health wins. Equal health is a draw.
+
+## Fairness and confidentiality
+
+Combat is deterministic. There is no random number generator and no hidden coin flip. If an attack costs more energy than the fighter has, it becomes Charge. Shield blocks all incoming damage that round. Health cannot drop below 0. Energy cannot rise above 4. A fighter at 0 health stops taking further effects, but the remaining rounds still run so the round they fell is not revealed.
+
+Only the outcome is decrypted in public, and the contract accepts it with a proof. The frontend cannot submit a winner of its own. Publishing the strategy would let a challenger pick the perfect counter every round, which removes the game. The owner can decrypt their own rules. A fighter can decrypt their own health and energy. An opponent does not receive decryption permission for the other Ghost’s strategy, during the match or after it.
 
 ## Project status
 

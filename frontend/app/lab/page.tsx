@@ -1,11 +1,13 @@
 import Lab from "../../components/Lab";
+
 export default function Page() {
   return (
     <section className="page">
       <h1>Ghost Lab</h1>
       <p className="sub">
-        Write three rules in priority order. Only the name is public. The first
-        matching rule decides your Ghost’s move.
+        Name the Ghost, then set three rules. The first one that matches is
+        the move. Anything left over uses the fallback. The name is the only
+        part stored in the clear.
       </p>
       <Lab />
     </section>

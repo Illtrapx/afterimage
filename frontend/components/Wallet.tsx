@@ -22,6 +22,35 @@ export const config = createConfig({
   connectors: [injected()],
   transports: { [sepolia.id]: http("/api/rpc") },
 });
+function arenaTheme() {
+  const theme = darkTheme({
+    accentColor: "#e5482d",
+    accentColorForeground: "#0e0d0c",
+    borderRadius: "small",
+    fontStack: "system",
+    overlayBlur: "none",
+  });
+  theme.fonts.body = '"Instrument Sans", sans-serif';
+  theme.colors.modalBackground = "#151413";
+  theme.colors.modalBorder = "#2a2724";
+  theme.colors.modalText = "#e8e2d6";
+  theme.colors.modalTextSecondary = "#8f877b";
+  theme.colors.modalTextDim = "#8f877b";
+  theme.colors.generalBorder = "#2a2724";
+  theme.colors.generalBorderDim = "#2a2724";
+  theme.colors.menuItemBackground = "#1c1a18";
+  theme.colors.closeButton = "#e8e2d6";
+  theme.colors.closeButtonBackground = "#1c1a18";
+  theme.colors.profileForeground = "#1c1a18";
+  theme.colors.connectButtonBackground = "#e5482d";
+  theme.colors.connectButtonText = "#0e0d0c";
+  theme.colors.connectButtonInnerBackground = "#c73d24";
+  theme.colors.connectionIndicator = "#7f9a78";
+  theme.radii.connectButton = "2px";
+  theme.shadows.connectButton = "none";
+  theme.shadows.dialog = "none";
+  return theme;
+}
 export function Providers({ children }: { children: React.ReactNode }) {
   const [query] = useState(
     () =>
@@ -32,9 +61,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={query}>
-        <RainbowKitProvider
-          theme={darkTheme({ accentColor: "#8b5cf6", borderRadius: "small" })}
-        >
+        <RainbowKitProvider theme={arenaTheme()}>
           {children}
         </RainbowKitProvider>
       </QueryClientProvider>
