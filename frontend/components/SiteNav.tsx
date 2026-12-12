@@ -2,12 +2,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const links = [
+type NavLink = {
+  href: string;
+  label: string;
+  short?: string;
+  match?: string;
+};
+
+const links: NavLink[] = [
   { href: "/lab", label: "Ghost Lab" },
   { href: "/arena", label: "Arena" },
   { href: "/my-ghosts", label: "My Ghosts" },
   { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/proof/1", label: "Proof Inspector", match: "/proof" },
+  {
+    href: "/proof/2",
+    label: "Proof Inspector",
+    short: "Proofs",
+    match: "/proof",
+  },
 ];
 
 export default function SiteNav() {
@@ -24,7 +36,14 @@ export default function SiteNav() {
             href={link.href}
             aria-current={active ? "page" : undefined}
           >
-            {link.label}
+            {link.short ? (
+              <>
+                <span className="nav-full">{link.label}</span>
+                <span className="nav-short">{link.short}</span>
+              </>
+            ) : (
+              link.label
+            )}
           </Link>
         );
       })}

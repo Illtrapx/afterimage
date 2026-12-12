@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DecisionGuide from "../../components/DecisionGuide";
 import GhostDuel from "../../components/GhostDuel";
 import { Guard } from "../../components/Wallet";
 import { readIds, registrySnapshot } from "../../lib/registry";
@@ -67,6 +68,7 @@ export default async function GhostBattles() {
           )}
         </div>
       </div>
+      <DecisionGuide />
     </section>
   );
 }

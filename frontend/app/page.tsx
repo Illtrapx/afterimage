@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Portrait from "../components/Portrait";
 import { chain, game } from "../lib/chain";
+import { readIds } from "../lib/registry";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,17 @@ async function registryCounts() {
       rpc.readContract({ ...game, functionName: "ghostCount" }),
       rpc.readContract({ ...game, functionName: "battleCount" }),
     ]);
-    return { ghosts, battles };
+    const rows = await readIds(battles, (id) =>
+      rpc.readContract({
+        ...game,
+        functionName: "getBattle",
+        args: [id],
+      }),
+    );
+    const proven = BigInt(
+      rows.filter((row) => Number(row.status) === 3).length,
+    );
+    return { ghosts, battles, proven };
   } catch {
     return null;
   }
@@ -31,7 +42,8 @@ export default async function Home() {
             <>
               <i className="live" aria-hidden="true" />
               Sepolia · {countLabel(counts.ghosts, "Ghost", "Ghosts")} ·{" "}
-              {countLabel(counts.battles, "battle", "battles")}
+              {countLabel(counts.battles, "battle", "battles")} ·{" "}
+              {String(counts.proven)} proven
             </>
           ) : (
             "Ethereum Sepolia · Chain 11155111"
