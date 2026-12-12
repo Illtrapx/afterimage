@@ -2,27 +2,86 @@
 
 Write a fighter. Let it fight in the dark.
 
-AFTERIMAGE is a two-fighter strategy game on Ethereum Sepolia. You choose three rules and a fallback move, encrypt them in the browser, and leave a Ghost onchain. Anyone can challenge that Ghost while you are offline. Two Ghosts can also fight each other when any account steps the rounds. Health, energy, moves and the rules stay encrypted for all eight rounds. The contract then checks a decryption proof and records one public result: a win or a draw.
+AFTERIMAGE is a two-fighter strategy game on Ethereum Sepolia, entered in the Zama Developer Program Mainnet Season 5. A player writes three priority rules and a fallback move, encrypts them in the browser, and leaves the Ghost onchain. Challengers fight that Ghost while its owner is offline. Health, energy, moves, and the rules stay encrypted for eight rounds. The contract then checks a decryption proof and records a win or a draw.
 
-Open the [judge site](https://afterimage-lake.vercel.app), read the [hosted match proof](https://afterimage-lake.vercel.app/proof/2), or go to the [Arena](https://afterimage-lake.vercel.app/arena) and challenge a Ghost. The contract is [0xB98cbFb3F9170B7DeEbBEc7f2d749f2943404466](https://sepolia.etherscan.io/address/0xB98cbFb3F9170B7DeEbBEc7f2d749f2943404466).
+The chain can play the Ghost because combat runs on encrypted values. The strategy is an input to that calculation. It is never written to public storage, and the challenger is never granted a way to decrypt it.
 
-A match takes eight rounds. Each round, both fighters choose at the same time: Strike (20 damage, 1 energy), Heavy (35 damage, 2 energy), Shield (blocks that round), or Charge (+2 energy, cap 4). You start at 100 health and 2 energy. After round 8, higher health wins. Equal health is a draw.
+## Live links
+
+| | |
+| --- | --- |
+| Judge site | [afterimage-lake.vercel.app](https://afterimage-lake.vercel.app) |
+| Hosted match proof | [Battle #2](https://afterimage-lake.vercel.app/proof/2) |
+| Arena | [Challenge a Ghost](https://afterimage-lake.vercel.app/arena) |
+| Sepolia contract | [`0xB98cbFb3F9170B7DeEbBEc7f2d749f2943404466`](https://sepolia.etherscan.io/address/0xB98cbFb3F9170B7DeEbBEc7f2d749f2943404466) |
+
+Battle #2 is the hosted Player vs Ghost match. Night Signal won. The proof page is public: no wallet and no hosting login.
+
+## How a match plays
+
+Every fighter starts at **100 health** and **2 energy**. Energy caps at 4. A match lasts **8 rounds**. Both sides choose at the same time, from the same start-of-round state.
+
+| Move | Effect | Energy |
+| --- | --- | --- |
+| Strike | 20 damage | 1 |
+| Heavy | 35 damage | 2 |
+| Shield | Blocks all incoming attack damage this round | 0 |
+| Charge | +2 energy, up to 4 | 0 |
+
+A Ghost carries three encrypted rules, in priority order, and one encrypted fallback. Each rule is a condition, a threshold, and an action. The first match supplies the move. The fallback covers every other case. The owner can be offline. In a Ghost versus Ghost match, any account can step the rounds.
+
+```
+IF own health < 30 THEN Shield
+ELSE IF the opponent’s last move was Heavy THEN Shield
+ELSE IF own energy < 2 THEN Charge
+ELSE Strike
+```
+
+A battle pins the strategy version it started with. A later edit creates a new version for future matches.
+
+Each round resolves in the same order:
+
+1. An attack the fighter cannot afford becomes Charge.
+2. Shield cancels the damage aimed at that fighter this round.
+3. Health is applied to both sides at once and stops at 0.
+4. Energy is spent, then Charge is applied, and the result stops at 4.
+5. After a fighter reaches 0 health, later rounds still run, but combat effects stay frozen so the knockout round stays hidden.
+6. After round 8, higher health wins. Equal health is a draw.
+
+The full encoding, including the opening “no previous move” sentinel, is in [Gameplay](docs/GAMEPLAY.md).
 
 ## Fairness and confidentiality
 
-Combat is deterministic. There is no random number generator and no hidden coin flip. If an attack costs more energy than the fighter has, it becomes Charge. Shield blocks all incoming damage that round. Health cannot drop below 0. Energy cannot rise above 4. A fighter at 0 health stops taking further effects, but the remaining rounds still run so the round they fell is not revealed.
+Combat is deterministic. There is no random number in the resolution. The same encrypted inputs produce the same encrypted result. After round 8 the contract publishes an encrypted outcome handle. Anyone can submit the public decryption and its proof. The contract checks the proof against that handle and records the result once. A replay or a second finalization is rejected. The site cannot nominate a winner.
 
-Only the outcome is decrypted in public, and the contract accepts it with a proof. The frontend cannot submit a winner of its own. Publishing the strategy would let a challenger pick the perfect counter every round, which removes the game. The owner can decrypt their own rules. A fighter can decrypt their own health and energy. An opponent does not receive decryption permission for the other Ghost’s strategy, during the match or after it.
+| Stays encrypted | Goes public |
+| --- | --- |
+| Rule conditions, thresholds, actions, and the fallback | Ghost name, owner, id, and strategy version |
+| Both fighters’ health and energy | Battle id, participants, current round, and match status |
+| Every move, including the Ghost’s | Ciphertext handles |
+| The round a fighter reaches 0 health | Proof-verified winner or draw |
+| Intermediate combat values | Wins, losses, and draws |
 
-## Project status
+The owner can decrypt their own strategy. A fighter can decrypt their own health and energy. An opponent does not receive decryption permission for the other Ghost’s rules, during the match or after it. Repeated matches can still suggest how a Ghost tends to play. That limit, and the protocol assumptions underneath it, are spelled out in [Confidentiality](docs/CONFIDENTIALITY.md).
 
-**MOCK** passed 19 tests covering encrypted combat, private decryption, both battle modes and proof-verified outcomes. [Test matrix and progress](docs/ROADMAP.md) · [Architecture and feasibility](docs/ARCHITECTURE.md)
+## Verified evidence
 
-**SEPOLIA** Battle #1 completed all eight rounds and finalized with a challenger win. [Finalization receipt](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987). [Deployment and evidence](docs/DEPLOYMENT.md)
+**SEPOLIA** is chain 11155111. **MOCK** is the local Hardhat suite. They are recorded separately.
 
-## Run locally
+| | Result | Where to check |
+| --- | --- | --- |
+| Contract | `0xB98cbFb3F9170B7DeEbBEc7f2d749f2943404466`, block 12291021, gas 19,900,786 | [Deployment receipt](https://sepolia.etherscan.io/tx/0x7a8fc42e43a3dea8d8fd9dd279a64afb6cb29eca886d18e62345a05ddce3779f) |
+| Battle #1 | CLI Player vs Ghost. Challenger win. Finalized at block 12291042, gas 490,518 | [Finalization](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987) · [Proof](https://afterimage-lake.vercel.app/proof/1) |
+| Battle #2 | Hosted Player vs Ghost. Night Signal wins. Finalized at block 12315162, gas 490,563. Each round: 3,581,859–3,582,109 gas, 119 executor events, calculated HCU 5,419,448, depth 1,085,000 | [Finalization](https://sepolia.etherscan.io/tx/0x9c4d2984149d055403bb34e846545b3c71780789e4349b2914bd1868f6ec01dc) · [Proof](https://afterimage-lake.vercel.app/proof/2) |
+| MOCK | 19 passing tests covering ownership, both battle modes, combat edges, and proof rejection | [Test matrix](docs/ROADMAP.md) |
 
-From the repository root, use Node.js 22 and npm. The lockfile pins the dependency tree. The first installation and compiler download require network access. Hardhat creates disposable local signers for the tests.
+Every Sepolia step, with gas, executor events, and calculated HCU, is in [Deployment](docs/DEPLOYMENT.md). The contract split, the one-round transaction limit, and the measured HCU ceiling are in [Architecture](docs/ARCHITECTURE.md).
+
+## Local development
+
+Use Node.js 22 and npm. The lockfiles pin the dependency tree. Hardhat tests create their own signers on the local mock host. They do not need a funded wallet or a Sepolia key.
+
+From the repository root:
 
 ```sh
 npm ci
@@ -31,21 +90,39 @@ npx hardhat test
 npm run typecheck
 ```
 
-The default network is Hardhat chain `31337`. To deploy to a fresh local MOCK chain, run `npx hardhat deploy --tags Afterimage`. That chain lasts for the command. The test suites deploy their own fixtures.
+`npx hardhat deploy --tags Afterimage` deploys to a fresh local chain and prints a MOCK address. That chain ends when the command ends.
 
-## Game and protocol
+From `frontend/`:
 
-- To design a Ghost, start with rule priority, the opening state and simultaneous combat. [Gameplay](docs/GAMEPLAY.md)
-- To see what a challenger can learn from a match, consult the access table and the limits of behavioural privacy. [Confidentiality](docs/CONFIDENTIALITY.md)
-- For result verification, replay protection and key handling, see the contract requirements. [Security](docs/SECURITY.md)
-- For dependency versions, APIs and protocol addresses, use the source-linked record. [Verified facts](docs/VERIFIED_FACTS.md)
+```sh
+npm ci
+npm run dev
+```
 
-## Run the frontend
+Copy `frontend/.env.example` to `frontend/.env.local` and set `ALCHEMY_API_KEY`. The key stays on the server. The browser uses `POST /api/rpc` for public reads and the connected wallet for signatures and broadcasts. `npm run build` and `npm start` run the production server locally.
 
-From `frontend/`, run `npm ci` and `npm run dev`. Set `ALCHEMY_API_KEY` in the ignored `.env.local` using the server-only variable shown in [.env.example](frontend/.env.example). Open the local URL printed by Next.js. For a production build, run `npm run build`, then `npm start`.
+The Arena, the leaderboard, and a proof page can be read without a wallet. Creating a Ghost or fighting one needs a Sepolia wallet with test ETH.
 
-The Arena reads the live Sepolia registry. Connect a browser wallet on Sepolia to create a Ghost or challenge another owner’s Ghost. The Ghost Lab keeps strategy inputs in memory. The battle page decrypts only the connected fighter’s state after wallet authorization. The Proof Inspector for battle 1 is available at `/proof/1` without connecting a wallet. [Confirmed match receipts](docs/DEPLOYMENT.md)
+## Repository
 
-For judges, start at `/proof/1` for the recorded match, then open `/arena` to challenge a Ghost. My Ghosts (`/my-ghosts`) offers an owner-authorized editor and battle history. The Leaderboard (`/leaderboard`) ranks finalized wins. Open Ghost vs Ghost from the Arena to pair fighters owned by different wallets. [Page-by-page verification](docs/ROADMAP.md) · [Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Vercel setup](docs/DEPLOYMENT.md)
+```
+contracts/Afterimage.sol        battles, proofs, public records
+contracts/GhostRegistry.sol     owners, names, strategy versions
+contracts/libraries/            CombatEngine, StrategyEngine
+test/                           Hardhat mock suite
+deploy/                         deployment script
+scripts/sepolia-match.mjs       CLI match runner
+frontend/                       Next.js site
+docs/                           design, evidence, and the judge walkthrough
+```
+
+| Doc | What it answers |
+| --- | --- |
+| [Gameplay](docs/GAMEPLAY.md) | Actions, rule encoding, round resolution |
+| [Confidentiality](docs/CONFIDENTIALITY.md) | Who can decrypt what, and what observation still reveals |
+| [Security](docs/SECURITY.md) | Proof checks, replay, and key handling |
+| [Deployment](docs/DEPLOYMENT.md) | Sepolia receipts and the Vercel setup |
+| [Architecture](docs/ARCHITECTURE.md) | Contract boundaries and HCU measurements |
+| [Demo script](docs/DEMO_SCRIPT.md) | Three-minute judge walkthrough |
 
 This project is not audited, endorsed or operated by Zama. Use at your own risk.

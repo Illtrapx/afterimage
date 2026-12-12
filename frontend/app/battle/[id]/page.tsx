@@ -36,6 +36,13 @@ export default async function Page({
     args: [b.rightGhost],
   });
   const history = await battleHistory(id).catch(() => null);
+  const finalized = b.status === 3;
+  const winner =
+    finalized && b.outcome === 1
+      ? "left"
+      : finalized && b.outcome === 2
+        ? "right"
+        : "";
   const roundLabel =
     b.status === 0
       ? "Round " + (b.roundsPlayed + 1) + " of 8"
@@ -55,12 +62,15 @@ export default async function Page({
         <Link href={"/proof/" + id}>Inspect proof</Link>
       </div>
       <div className="stage">
-        <figure className="side-player">
+        <figure
+          className={"side-player" + (winner === "left" ? " winner" : "")}
+        >
           <Portrait
             kind={autonomous ? "ghost" : "challenger"}
             flip={autonomous}
           />
           <figcaption>
+            {winner === "left" && <span className="sr">Winner. </span>}
             <span className="role">{autonomous ? "Ghost" : "Challenger"}</span>
             {leftGhost?.name ?? "Challenger"}
             {autonomous && (
@@ -78,15 +88,23 @@ export default async function Page({
               const n = index + 1;
               const done = n <= b.roundsPlayed;
               const now = b.status === 0 && n === b.roundsPlayed + 1;
+              const pip =
+                finalized && done ? "final" : done ? "done" : now ? "now" : undefined;
               return (
                 <li
                   key={n}
-                  className={done ? "done" : now ? "now" : undefined}
+                  className={pip}
                   aria-current={now ? "step" : undefined}
                 >
                   <span className="sr">
                     Round {n}
-                    {done ? ", played" : now ? ", current" : ", ahead"}
+                    {finalized && done
+                      ? ", finalized"
+                      : done
+                        ? ", played"
+                        : now
+                          ? ", current"
+                          : ", ahead"}
                   </span>
                 </li>
               );
@@ -100,9 +118,10 @@ export default async function Page({
             <p className="wait-line">Waiting on the proof</p>
           )}
         </div>
-        <figure className="side-ghost">
+        <figure className={"side-ghost" + (winner === "right" ? " winner" : "")}>
           <Portrait kind="ghost" />
           <figcaption>
+            {winner === "right" && <span className="sr">Winner. </span>}
             <span className="role">Ghost</span>
             {ghost.name}
             <span className="num"> v{String(b.rightVersion)}</span>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { chain, game, idFromRoute } from "../../lib/chain";
 import { shortHash } from "../../lib/format";
 import Challenge from "../../components/Challenge";
+import DecisionGuide from "../../components/DecisionGuide";
 
 export const dynamic = "force-dynamic";
 
@@ -120,6 +121,7 @@ export default async function Arena({
           </div>
         </>
       )}
+      <DecisionGuide />
     </section>
   );
 }

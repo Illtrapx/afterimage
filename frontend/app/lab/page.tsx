@@ -1,3 +1,4 @@
+import ExampleGhost from "../../components/ExampleGhost";
 import Lab from "../../components/Lab";
 
 export default function Page() {
@@ -9,6 +10,7 @@ export default function Page() {
         the move. Anything left over uses the fallback. The name is the only
         part stored in the clear.
       </p>
+      <ExampleGhost />
       <Lab />
     </section>
   );
