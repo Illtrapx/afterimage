@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { chain, game, idFromRoute } from "../../../lib/chain";
-import { battleHistory } from "../../../lib/history";
-import Portrait from "../../../components/Portrait";
 import Battle from "../../../components/Battle";
+import ChainBusy, { ChainBusyLine } from "../../../components/ChainBusy";
 import ClipHeading from "../../../components/ClipHeading";
+import Portrait from "../../../components/Portrait";
 import Seal from "../../../components/Seal";
+import { idFromRoute } from "../../../lib/chain";
+import { battleHistory, type BattleReceipt } from "../../../lib/history";
+import { loadHeader, rethrowNotFound } from "../../../lib/reads";
 
 export const dynamic = "force-dynamic";
 
@@ -16,48 +19,44 @@ export default async function Page({
 }) {
   const id = idFromRoute((await params).id);
   if (!id) notFound();
-  const rpc = chain();
-  if (id > (await rpc.readContract({ ...game, functionName: "battleCount" })))
-    notFound();
-  const b = await rpc.readContract({
-    ...game,
-    functionName: "getBattle",
-    args: [id],
-  });
-  const autonomous = b.leftGhost !== 0n;
-  const leftGhost = autonomous
-    ? await rpc.readContract({
-        ...game,
-        functionName: "getGhost",
-        args: [b.leftGhost],
-      })
-    : null;
-  const ghost = await rpc.readContract({
-    ...game,
-    functionName: "getGhost",
-    args: [b.rightGhost],
-  });
-  const history = await battleHistory(id).catch(() => null);
-  const finalized = b.status === 3;
+  const href = "/battle/" + String(id);
+  let header;
+  try {
+    header = await loadHeader(id);
+  } catch (error) {
+    rethrowNotFound(error);
+    return <ChainBusy href={href} />;
+  }
+  if (!header) notFound();
+  const finalized = header.status === 3;
+  let history: BattleReceipt[] | null | undefined;
+  if (finalized) {
+    try {
+      history = await battleHistory(id);
+    } catch (error) {
+      rethrowNotFound(error);
+      history = null;
+    }
+  }
   const winner =
-    finalized && b.outcome === 1
+    finalized && header.outcome === 1
       ? "left"
-      : finalized && b.outcome === 2
+      : finalized && header.outcome === 2
         ? "right"
         : "";
   const roundLabel =
-    b.status === 0
-      ? "Round " + (b.roundsPlayed + 1) + " of 8"
+    header.status === 0
+      ? "Round " + (header.roundsPlayed + 1) + " of 8"
       : "Round 8 of 8";
   const verdict = [
     "Verified draw",
-    leftGhost ? leftGhost.name + " wins" : "Challenger wins",
-    autonomous ? ghost.name + " wins" : "Ghost wins",
-  ][b.outcome];
+    header.leftName ? header.leftName + " wins" : "Challenger wins",
+    header.autonomous ? header.rightName + " wins" : "Ghost wins",
+  ][header.outcome];
   return (
     <section className="page">
       <p className="kicker">
-        {autonomous ? "Ghost vs Ghost" : "Player vs Ghost"} · Sepolia
+        {header.autonomous ? "Ghost vs Ghost" : "Player vs Ghost"} · Sepolia
       </p>
       <div className="page-head">
         <ClipHeading lines={["Battle #" + String(id)]} />
@@ -68,15 +67,17 @@ export default async function Page({
           className={"side-player" + (winner === "left" ? " winner" : "")}
         >
           <Portrait
-            kind={autonomous ? "ghost" : "challenger"}
-            flip={autonomous}
+            kind={header.autonomous ? "ghost" : "challenger"}
+            flip={header.autonomous}
           />
           <figcaption>
             {winner === "left" && <span className="sr">Winner. </span>}
-            <span className="role">{autonomous ? "Ghost" : "Challenger"}</span>
-            {leftGhost?.name ?? "Challenger"}
-            {autonomous && (
-              <span className="num"> v{String(b.leftVersion)}</span>
+            <span className="role">
+              {header.autonomous ? "Ghost" : "Challenger"}
+            </span>
+            {header.leftName ?? "Challenger"}
+            {header.autonomous && (
+              <span className="num"> v{header.leftVersion}</span>
             )}
           </figcaption>
         </figure>
@@ -96,12 +97,12 @@ export default async function Page({
           >
           <ol
             className="pips"
-            aria-label={String(b.roundsPlayed) + " of 8 rounds played"}
+            aria-label={String(header.roundsPlayed) + " of 8 rounds played"}
           >
             {Array.from({ length: 8 }, (_, index) => {
               const n = index + 1;
-              const done = n <= b.roundsPlayed;
-              const now = b.status === 0 && n === b.roundsPlayed + 1;
+              const done = n <= header.roundsPlayed;
+              const now = header.status === 0 && n === header.roundsPlayed + 1;
               const pip =
                 finalized && done ? "final" : done ? "done" : now ? "now" : undefined;
               return (
@@ -124,9 +125,9 @@ export default async function Page({
               );
             })}
           </ol>
-          {b.status === 3 ? (
+          {header.status === 3 ? (
             <p className="verdict-line">{verdict}</p>
-          ) : b.status === 0 ? (
+          ) : header.status === 0 ? (
             <p className="wait-line">Both sides act together</p>
           ) : (
             <p className="wait-line">Waiting on the proof</p>
@@ -138,8 +139,8 @@ export default async function Page({
           <figcaption>
             {winner === "right" && <span className="sr">Winner. </span>}
             <span className="role">Ghost</span>
-            {ghost.name}
-            <span className="num"> v{String(b.rightVersion)}</span>
+            {header.rightName}
+            <span className="num"> v{header.rightVersion}</span>
           </figcaption>
         </figure>
       </div>
@@ -147,29 +148,51 @@ export default async function Page({
         Each fighter can decrypt only their own health and energy.
       </p>
       <Battle
-        autonomous={autonomous}
+        autonomous={header.autonomous}
         id={String(id)}
-        left={b.leftOwner}
-        right={b.rightOwner}
-        rounds={b.roundsPlayed}
-        status={b.status}
-        handle={b.resultHandle}
+        left={header.leftOwner}
+        right={header.rightOwner}
+        rounds={header.roundsPlayed}
+        status={header.status}
+        handle={header.resultHandle}
       />
       <h2 className="section-title">Receipts</h2>
-      {history ? (
-        <ul className="receipts">
-          {history.map((row) => (
-            <li key={row.hash + row.index}>
-              <span>{row.label}</span>
-              <a href={"https://sepolia.etherscan.io/tx/" + row.hash}>
-                Block {row.block}
-              </a>
-            </li>
-          ))}
-        </ul>
+      {finalized ? (
+        history ? (
+          <ReceiptList rows={history} />
+        ) : (
+          <ChainBusyLine href={href} />
+        )
       ) : (
-        <p>Receipts are temporarily unavailable. Refresh to retry.</p>
+        <Suspense fallback={<p>Receipts are loading.</p>}>
+          <LiveReceipts id={String(id)} />
+        </Suspense>
       )}
     </section>
   );
+}
+
+function ReceiptList({ rows }: { rows: BattleReceipt[] }) {
+  return (
+    <ul className="receipts">
+      {rows.map((row) => (
+        <li key={row.hash + row.index}>
+          <span>{row.label}</span>
+          <a href={"https://sepolia.etherscan.io/tx/" + row.hash}>
+            Block {row.block}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function LiveReceipts({ id }: { id: string }) {
+  try {
+    const rows = await battleHistory(BigInt(id));
+    return <ReceiptList rows={rows} />;
+  } catch (error) {
+    rethrowNotFound(error);
+    return <ChainBusyLine href={"/battle/" + id} />;
+  }
 }

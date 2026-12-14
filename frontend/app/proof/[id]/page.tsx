@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { decodeFunctionData, zeroHash } from "viem";
-import { chain, game, idFromRoute } from "../../../lib/chain";
-import { battleHistory } from "../../../lib/history";
-import { shortHash } from "../../../lib/format";
-import CopyButton from "../../../components/CopyButton";
+import { zeroHash } from "viem";
+import ChainBusy, { ChainBusyLine } from "../../../components/ChainBusy";
 import ClipHeading from "../../../components/ClipHeading";
+import CopyButton from "../../../components/CopyButton";
+import { game, idFromRoute } from "../../../lib/chain";
+import { shortHash } from "../../../lib/format";
+import { battleHistory, type BattleReceipt } from "../../../lib/history";
+import { loadHeader, rethrowNotFound } from "../../../lib/reads";
 
 export const dynamic = "force-dynamic";
 const explorer = "https://sepolia.etherscan.io";
@@ -17,49 +19,38 @@ export default async function Proof({
 }) {
   const id = idFromRoute((await params).id);
   if (!id) notFound();
-  const rpc = chain();
-  if (id > (await rpc.readContract({ ...game, functionName: "battleCount" })))
-    notFound();
-  const b = await rpc.readContract({
-    ...game,
-    functionName: "getBattle",
-    args: [id],
-  });
-  const history = await battleHistory(id);
-  const evidence = await Promise.all(
-    history.map(async (row) => {
-      let note = "";
-      let handle = "";
-      if (row.label.startsWith("Round ") || row.label === "Result finalized") {
-        const tx = await rpc.getTransaction({ hash: row.hash });
-        const call = decodeFunctionData({ abi: game.abi, data: tx.input });
-        if (call.functionName === "submitMove") {
-          note = "Encrypted move handle";
-          handle = call.args[2];
-        }
-        if (call.functionName === "finalizeBattle")
-          note =
-            "Decryption proof · " + (call.args[2].length - 2) / 2 + " bytes";
-      }
-      return { ...row, note, handle };
-    }),
-  );
-  const final = b.status === 3;
+  const href = "/proof/" + String(id);
+  let header;
+  try {
+    header = await loadHeader(id);
+  } catch (error) {
+    rethrowNotFound(error);
+    return <ChainBusy href={href} />;
+  }
+  if (!header) notFound();
+  let history: BattleReceipt[] | null;
+  try {
+    history = await battleHistory(id);
+  } catch (error) {
+    rethrowNotFound(error);
+    history = null;
+  }
+  const final = header.status === 3;
   const title = final
     ? [
         "Verified draw",
-        b.leftGhost
-          ? "Ghost #" + b.leftGhost + " wins"
+        header.autonomous
+          ? "Ghost #" + header.leftGhost + " wins"
           : "Challenger wins",
-        "Ghost #" + b.rightGhost + " wins",
-      ][b.outcome]
+        "Ghost #" + header.rightGhost + " wins",
+      ][header.outcome]
     : "Result not published";
   const outcome = final
     ? [
         "Draw",
-        b.leftGhost ? "Ghost #" + b.leftGhost : "Challenger",
-        "Ghost #" + b.rightGhost,
-      ][b.outcome]
+        header.autonomous ? "Ghost #" + header.leftGhost : "Challenger",
+        "Ghost #" + header.rightGhost,
+      ][header.outcome]
     : "Pending";
   return (
     <section className="page">
@@ -84,7 +75,7 @@ export default async function Proof({
         </div>
         <div>
           <dt>Rounds</dt>
-          <dd>{String(b.roundsPlayed)} / 8</dd>
+          <dd>{String(header.roundsPlayed)} / 8</dd>
         </div>
         <div>
           <dt>Outcome</dt>
@@ -110,7 +101,7 @@ export default async function Proof({
       </p>
       <p className="hashline">
         <span>Result handle </span>
-        {b.resultHandle === zeroHash ? (
+        {header.resultHandle === zeroHash ? (
           <span className="redact redact-inline">
             <span className="cipher">after the result request</span>
             <i className="bar" aria-hidden="true" />
@@ -118,41 +109,47 @@ export default async function Proof({
         ) : (
           <>
             <span className="redact redact-inline">
-              <code title={b.resultHandle}>{shortHash(b.resultHandle)}</code>
+              <code title={header.resultHandle}>
+                {shortHash(header.resultHandle)}
+              </code>
               <i className={final ? "bar lifted" : "bar"} aria-hidden="true" />
             </span>
-            <CopyButton value={b.resultHandle} label="result handle" />
+            <CopyButton value={header.resultHandle} label="result handle" />
           </>
         )}
       </p>
       <h2 className="section-title">Receipts</h2>
-      <ol className="timeline">
-        {evidence.map((row) => (
-          <li key={row.hash + row.index}>
-            <div className="spread">
-              <h3>{row.label}</h3>
-              <span className="num">Block {row.block}</span>
-            </div>
-            <p className="hashline">
-              <a href={explorer + "/tx/" + row.hash} title={row.hash}>
-                {shortHash(row.hash)}
-              </a>
-              <CopyButton value={row.hash} label="transaction hash" />
-            </p>
-            {row.note && (
+      {history ? (
+        <ol className="timeline">
+          {history.map((row) => (
+            <li key={row.hash + row.index}>
+              <div className="spread">
+                <h3>{row.label}</h3>
+                <span className="num">Block {row.block}</span>
+              </div>
               <p className="hashline">
-                <span>{row.note}</span>
-                {row.handle && (
-                  <>
-                    <code title={row.handle}>{shortHash(row.handle)}</code>
-                    <CopyButton value={row.handle} label="move handle" />
-                  </>
-                )}
+                <a href={explorer + "/tx/" + row.hash} title={row.hash}>
+                  {shortHash(row.hash)}
+                </a>
+                <CopyButton value={row.hash} label="transaction hash" />
               </p>
-            )}
-          </li>
-        ))}
-      </ol>
+              {row.note && (
+                <p className="hashline">
+                  <span>{row.note}</span>
+                  {row.handle && (
+                    <>
+                      <code title={row.handle}>{shortHash(row.handle)}</code>
+                      <CopyButton value={row.handle} label="move handle" />
+                    </>
+                  )}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ChainBusyLine href={href} />
+      )}
     </section>
   );
 }
