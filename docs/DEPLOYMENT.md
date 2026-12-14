@@ -56,7 +56,7 @@ The only required app environment variable is `ALCHEMY_API_KEY`. Set it as a sen
 | Browser → same-origin `POST /api/rpc` | Single JSON-RPC reads. The allowlist covers `eth_chainId`, `eth_blockNumber`, `eth_getBlockByNumber`, `eth_getTransactionReceipt`, `eth_getTransactionByHash`, `eth_getBalance`, `eth_getCode`, and `eth_call` to the game address. |
 | Browser → injected wallet | Connect, switch to chain 11155111, query Sepolia and FHE contracts, sign scoped typed data for private decryption, and estimate and broadcast user-approved transactions. Writes require Sepolia ETH. |
 | Browser → Zama services | HTTPS access to the testnet relayer, encryption parameters and SDK assets. Allow time for input proofs and public/private decryption. |
-| Next.js server → Alchemy | Ethereum Sepolia state reads, historical contract calls from deployment block 12291021 onward, per-block event logs and transaction lookup for battle history and proof inspection. |
+| Next.js server → Alchemy | Ethereum Sepolia state reads. Battle and proof history walks deployment block 12291021 onward, then reads a short log window. Calls are paced and retried when the node is rate limited. A finalized match is cached, because its receipts do not change. |
 
 To rehearse locally, build and run from `frontend/` with `npm run build && npm start`. For a CLI release, authenticate with `vercel login`, then run `vercel link` inside `frontend/`, configure the server variable in that project and run `vercel deploy --prod`. The local upload excludes env files. Verify public access in a signed-out window, open `/proof/2`, and compare the finalization hash with the Battle #2 table below. Then follow the live-match steps in the [demo script](DEMO_SCRIPT.md).
 
