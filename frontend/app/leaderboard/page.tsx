@@ -1,4 +1,6 @@
 import Link from "next/link";
+import ClipHeading from "../../components/ClipHeading";
+import Seal from "../../components/Seal";
 import { readIds, registrySnapshot } from "../../lib/registry";
 
 export const dynamic = "force-dynamic";
@@ -17,18 +19,29 @@ export default async function Leaderboard() {
   let rank = 0;
   return (
     <section className="page">
-      <h1>Leaderboard</h1>
+      <ClipHeading lines={["Leaderboard"]} />
       <p className="sub">
         Wins from finalized matches only. Equal wins share a rank. Losses and
         draws are listed beside them.
       </p>
+      <Seal
+        className="seal-inline"
+        kicker="Published record"
+        cipher="finalized matches"
+        lifted
+        stamp="Verified"
+      />
       {!!rows.length && (
       <div className="board">
         {rows.map(({ ghost, wins, losses, draws }, i) => {
           const played = wins + losses + draws;
           if (!i || rows[i - 1].wins !== wins) rank = i + 1;
           return (
-            <article key={ghost.id} className="board-row">
+            <article
+              key={ghost.id}
+              className="board-row"
+              style={{ animationDelay: Math.min(i, 11) * 50 + "ms" }}
+            >
               <span className="num rank">{rank}</span>
               <div>
                 <h2>{ghost.name}</h2>

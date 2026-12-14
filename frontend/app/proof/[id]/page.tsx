@@ -5,6 +5,7 @@ import { chain, game, idFromRoute } from "../../../lib/chain";
 import { battleHistory } from "../../../lib/history";
 import { shortHash } from "../../../lib/format";
 import CopyButton from "../../../components/CopyButton";
+import ClipHeading from "../../../components/ClipHeading";
 
 export const dynamic = "force-dynamic";
 const explorer = "https://sepolia.etherscan.io";
@@ -63,9 +64,12 @@ export default async function Proof({
   return (
     <section className="page">
       <div className={"verdict" + (final ? " is-final" : "")}>
-        <p className="seal">{final ? "Verified on Sepolia" : "Proof Inspector"}</p>
+        <p className="verdict-kicker">
+          {final ? "Verified on Sepolia" : "Proof Inspector"}
+        </p>
+        {final ? <p className="stamp stamp-flow">Verified</p> : null}
         <div className="page-head">
-          <h1>{title}</h1>
+          <ClipHeading lines={[title]} />
           <Link href={"/battle/" + id}>Open battle #{String(id)}</Link>
         </div>
         <p className="explain">
@@ -107,10 +111,16 @@ export default async function Proof({
       <p className="hashline">
         <span>Result handle </span>
         {b.resultHandle === zeroHash ? (
-          <span>Available after the result request</span>
+          <span className="redact redact-inline">
+            <span className="cipher">after the result request</span>
+            <i className="bar" aria-hidden="true" />
+          </span>
         ) : (
           <>
-            <code title={b.resultHandle}>{shortHash(b.resultHandle)}</code>
+            <span className="redact redact-inline">
+              <code title={b.resultHandle}>{shortHash(b.resultHandle)}</code>
+              <i className={final ? "bar lifted" : "bar"} aria-hidden="true" />
+            </span>
             <CopyButton value={b.resultHandle} label="result handle" />
           </>
         )}

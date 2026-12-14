@@ -4,6 +4,8 @@ import { chain, game, idFromRoute } from "../../../lib/chain";
 import { battleHistory } from "../../../lib/history";
 import Portrait from "../../../components/Portrait";
 import Battle from "../../../components/Battle";
+import ClipHeading from "../../../components/ClipHeading";
+import Seal from "../../../components/Seal";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +60,7 @@ export default async function Page({
         {autonomous ? "Ghost vs Ghost" : "Player vs Ghost"} · Sepolia
       </p>
       <div className="page-head">
-        <h1>Battle #{String(id)}</h1>
+        <ClipHeading lines={["Battle #" + String(id)]} />
         <Link href={"/proof/" + id}>Inspect proof</Link>
       </div>
       <div className="stage">
@@ -79,7 +81,19 @@ export default async function Page({
           </figcaption>
         </figure>
         <div className="roundbox">
-          <h2>{roundLabel}</h2>
+          <Seal
+            className="seal-battle"
+            kicker={roundLabel}
+            cipher={
+              finalized
+                ? history?.length
+                  ? "block " + history[history.length - 1].block
+                  : "result published"
+                : "sealed move"
+            }
+            lifted={finalized}
+            stamp={finalized ? "Verified" : undefined}
+          >
           <ol
             className="pips"
             aria-label={String(b.roundsPlayed) + " of 8 rounds played"}
@@ -117,6 +131,7 @@ export default async function Page({
           ) : (
             <p className="wait-line">Waiting on the proof</p>
           )}
+          </Seal>
         </div>
         <figure className={"side-ghost" + (winner === "right" ? " winner" : "")}>
           <Portrait kind="ghost" />

@@ -31,6 +31,10 @@ export default function MyGhosts({ ghosts, battles }: Props) {
                 Ghost #{g.id} · Version {String(g.version)}
               </p>
               <h2>{g.name}</h2>
+              <div className="redact">
+                <span className="cipher">strategy ciphertext</span>
+                <i className="bar" aria-hidden="true" />
+              </div>
             </div>
             <div className="matches">
               <h3>Matches</h3>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { chain, game, idFromRoute } from "../../lib/chain";
 import { shortHash } from "../../lib/format";
 import Challenge from "../../components/Challenge";
+import ClipHeading from "../../components/ClipHeading";
 import DecisionGuide from "../../components/DecisionGuide";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export default async function Arena({
   return (
     <section className="page">
       <div className="page-head">
-        <h1>Ghost Arena</h1>
+        <ClipHeading lines={["Ghost Arena"]} />
         <div className="page-actions">
           <Link className="secondary" href="/ghost-battles">
             Ghost vs Ghost
@@ -72,10 +73,14 @@ export default async function Arena({
       ) : (
         <>
           <div className="roster">
-            {data.rows.map(({ id, ghost, stats }) => {
+            {data.rows.map(({ id, ghost, stats }, index) => {
               const total = stats.wins + stats.losses + stats.draws;
               return (
-                <article key={String(id)} className="ghost-card">
+                <article
+                  key={String(id)}
+                  className="ghost-card"
+                  style={{ animationDelay: Math.min(index, 11) * 50 + "ms" }}
+                >
                   <p className="label">
                     Ghost #{String(id)} · Strategy v{String(ghost.version)}
                   </p>
@@ -99,6 +104,11 @@ export default async function Arena({
                       ? " · " + String((stats.wins * 100n) / total) + "% wins"
                       : " · No finalized matches"}
                   </p>
+                  <div className="redact">
+                    <span className="cipher">condition · threshold · action</span>
+                    <i className="bar" aria-hidden="true" />
+                  </div>
+                  <p className="sr">Rules stay sealed.</p>
                   <div className="challenge">
                     <Challenge id={String(id)} owner={ghost.owner} />
                   </div>

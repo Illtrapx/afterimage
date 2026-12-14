@@ -368,7 +368,7 @@ figcaption {
 .verdict {
   margin-bottom: 8px;
 }
-.verdict .seal {
+.verdict-kicker {
   margin-bottom: 8px;
   color: var(--signal);
   font-size: 14px;
@@ -592,8 +592,8 @@ button.copy:hover:enabled {
 }
 .stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(190px, 230px) minmax(0, 1fr);
-  gap: 8px 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px) minmax(0, 1fr);
+  gap: 8px 18px;
   align-items: start;
   padding: 12px 0 6px;
 }
@@ -608,9 +608,9 @@ button.copy:hover:enabled {
   justify-self: end;
 }
 .roundbox {
-  align-self: end;
+  align-self: center;
   text-align: center;
-  padding: 0 4px 28px;
+  padding: 0 4px;
 }
 .roundbox h2 {
   font-size: 22px;
@@ -1017,7 +1017,8 @@ footer {
   .composer,
   .split-page,
   .ghost-file,
-  .preview {
+  .preview,
+  .film {
     grid-template-columns: 1fr;
   }
   .stage {
@@ -1094,5 +1095,510 @@ footer {
   }
   .pair {
     max-width: 460px;
+  }
+  .hero-stage {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero-stage .seal {
+    grid-column: 1 / -1;
+    order: 3;
+    width: 100%;
+  }
+  .stamp-flow {
+    margin-top: 4px;
+  }
+}
+
+/* Motion. One tracked object: a sealed slip. The redaction bar stays down
+   until a result is verified, then it lifts and the stamp settles.
+   Travel is smoothstep, entrances are quartic ease-out, and carriers use a
+   light overshoot. At 60 fps a press is 4 frames in, 3 of rebound, 6 of settle.
+   Secondary delays are 3–6 frames (50–100ms). */
+:root {
+  --ease-travel: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-overshoot: cubic-bezier(0.22, 1.24, 0.36, 1);
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --ease-travel: linear(0, 0.028, 0.104, 0.216, 0.352, 0.5, 0.648, 0.784, 0.896, 0.972, 1);
+    --ease-enter: linear(0, 0.344, 0.59, 0.76, 0.87, 0.938, 0.974, 0.992, 0.998, 1, 1);
+    --ease-overshoot: linear(0, 0.378, 0.657, 0.851, 0.974, 1.04, 1.063, 1.056, 1.034, 1.011, 1);
+  }
+}
+
+.hero-stage {
+  display: grid;
+  grid-template-columns: 0.85fr minmax(148px, 1.05fr) 0.85fr;
+  gap: 12px 14px;
+  align-items: end;
+}
+.hero-copy .lead,
+.hero-copy .buttons,
+.steps > li,
+.roster > .ghost-card,
+.preview-rules > li,
+.guide-rules > li,
+.board-row,
+.timeline > li,
+.receipts > li,
+.hero-stage .seal,
+.mark,
+.pips li,
+.clip > span,
+.bar.lifted,
+.stamp,
+.mini-stamp,
+.film-copy,
+.film-frame {
+  animation: none;
+}
+
+.seal {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+.seal > figcaption {
+  display: block;
+  padding: 0 0 8px;
+  color: var(--quiet);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.seal-sheet {
+  position: relative;
+  background: var(--fg);
+  color: var(--ink);
+  padding: 14px 14px 16px;
+  min-height: 86px;
+}
+.seal-sheet .cipher {
+  margin: 0;
+  min-height: 22px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 22px;
+  letter-spacing: 0.03em;
+  color: #5c564c;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.seal .bar,
+.redact .bar {
+  display: block;
+  height: 12px;
+  background: var(--signal);
+  transform-origin: left center;
+}
+.seal .bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 16px;
+  height: 16px;
+  overflow: hidden;
+}
+.panel .seal + button {
+  margin-top: 12px;
+}
+.seal-battle .seal-sheet {
+  text-align: center;
+}
+.seal-battle .cipher {
+  text-align: center;
+}
+.seal-battle .stamp {
+  position: relative;
+  top: auto;
+  right: auto;
+  display: inline-block;
+  margin: 12px 0 2px;
+}
+.stamp-flow {
+  margin: 10px 0 16px;
+}
+.seal .bar.lifted,
+.redact .bar.lifted {
+  transform: scaleX(0);
+}
+.seal-foot {
+  margin-top: 8px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.seal-battle .seal-sheet {
+  padding-bottom: 14px;
+}
+.seal-battle .pips {
+  padding-top: 16px;
+}
+.seal-sheet .pips li {
+  border-color: #c4b8a6;
+  background: transparent;
+}
+.seal-sheet .pips li.done {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.seal-sheet .pips li.now,
+.seal-sheet .pips li.final {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+.seal-sheet .verdict-line,
+.seal-sheet .wait-line {
+  margin-top: 12px;
+}
+.seal-sheet .wait-line {
+  color: #5c564c;
+}
+.seal-inline {
+  width: min(100%, 440px);
+  margin: 2px 0 18px;
+}
+.seal-inline .seal-sheet {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 12px 14px;
+}
+.seal-inline .cipher {
+  grid-column: 1;
+}
+.seal-inline .bar {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  grid-column: 1;
+}
+.seal-inline .stamp {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: relative;
+  top: auto;
+  right: auto;
+}
+
+.stamp,
+.mini-stamp {
+  margin: 0;
+  color: var(--signal);
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 7px 8px 5px;
+  border: 2px solid var(--signal);
+  background: transparent;
+  font-size: 15px;
+  transform: rotate(-8deg);
+}
+.stamp-flow {
+  position: relative;
+  top: auto;
+  right: auto;
+  display: inline-block;
+  margin: 0 0 10px;
+}
+.mini-stamp {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px 1px;
+  border: 1.5px solid var(--signal);
+  font-size: 12px;
+  transform: rotate(-6deg);
+  vertical-align: 1px;
+}
+
+.redact {
+  position: relative;
+  display: block;
+  height: 26px;
+  margin-top: 10px;
+  background: #100e0c;
+  overflow: hidden;
+}
+.redact .cipher,
+.redact code {
+  display: block;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 26px;
+  letter-spacing: 0.03em;
+  color: var(--quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.redact .bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 7px;
+}
+.redact-inline {
+  display: inline-block;
+  width: min(240px, 100%);
+  margin: 0;
+  vertical-align: middle;
+}
+
+.clip {
+  display: block;
+  overflow: hidden;
+}
+.clip > span {
+  display: block;
+}
+h1 .clip > span {
+  line-height: 0.9;
+  padding: 0.04em 0 0.08em;
+}
+h2 .clip > span {
+  line-height: 1.2;
+  padding: 0.04em 0 0.1em;
+}
+
+.film {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+  gap: 28px 40px;
+  align-items: center;
+  padding: 8px 0 72px;
+  border-top: 1px solid var(--line);
+}
+.film h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(36px, 4vw, 52px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  margin: 8px 0 12px;
+}
+.film-frame {
+  margin: 0;
+  padding: 8px;
+  background: #100e0c;
+  border: 1px solid var(--line);
+}
+.film-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bg);
+}
+.film-caption {
+  padding: 8px 2px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+main button,
+main .button,
+main a.button,
+main .secondary,
+main a.secondary {
+  transition:
+    transform 150ms var(--ease-overshoot),
+    background-color 120ms linear,
+    border-color 120ms linear,
+    color 120ms linear;
+}
+main button.move {
+  transition:
+    transform 150ms var(--ease-overshoot),
+    background-color 120ms linear,
+    border-color 120ms linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark {
+    transform-origin: left center;
+    animation: draw-x 280ms var(--ease-enter) 40ms both;
+  }
+  .clip > span {
+    animation: clip-rise 480ms var(--ease-enter) both;
+  }
+  .hero-copy .lead {
+    animation: rise-short 380ms var(--ease-enter) 200ms both;
+  }
+  .hero-copy .buttons {
+    animation: rise-short 380ms var(--ease-enter) 260ms both;
+  }
+  .hero-stage .seal {
+    animation: rise-in 460ms var(--ease-enter) 120ms both;
+  }
+  .steps > li,
+  .roster > .ghost-card,
+  .preview-rules > li,
+  .guide-rules > li,
+  .board-row,
+  .timeline > li,
+  .receipts > li {
+    animation: rise-short 360ms var(--ease-enter) both;
+  }
+  .steps > li:nth-child(1) { animation-delay: 60ms; }
+  .steps > li:nth-child(2) { animation-delay: 110ms; }
+  .steps > li:nth-child(3) { animation-delay: 160ms; }
+  .steps > li:nth-child(4) { animation-delay: 210ms; }
+  .roster > .ghost-card:nth-child(1) { animation-delay: 0ms; }
+  .roster > .ghost-card:nth-child(2) { animation-delay: 50ms; }
+  .roster > .ghost-card:nth-child(3) { animation-delay: 100ms; }
+  .roster > .ghost-card:nth-child(4) { animation-delay: 150ms; }
+  .roster > .ghost-card:nth-child(5) { animation-delay: 200ms; }
+  .roster > .ghost-card:nth-child(6) { animation-delay: 250ms; }
+  .roster > .ghost-card:nth-child(7) { animation-delay: 300ms; }
+  .roster > .ghost-card:nth-child(8) { animation-delay: 350ms; }
+  .roster > .ghost-card:nth-child(9) { animation-delay: 400ms; }
+  .roster > .ghost-card:nth-child(10) { animation-delay: 450ms; }
+  .roster > .ghost-card:nth-child(11) { animation-delay: 500ms; }
+  .roster > .ghost-card:nth-child(12) { animation-delay: 550ms; }
+  .preview-rules > li:nth-child(1),
+  .guide-rules > li:nth-child(1) { animation-delay: 40ms; }
+  .preview-rules > li:nth-child(2),
+  .guide-rules > li:nth-child(2) { animation-delay: 90ms; }
+  .preview-rules > li:nth-child(3),
+  .guide-rules > li:nth-child(3) { animation-delay: 140ms; }
+  .preview-rules > li:nth-child(4),
+  .guide-rules > li:nth-child(4) { animation-delay: 190ms; }
+  .board-row:nth-child(1),
+  .timeline > li:nth-child(1),
+  .receipts > li:nth-child(1) { animation-delay: 40ms; }
+  .board-row:nth-child(2),
+  .timeline > li:nth-child(2),
+  .receipts > li:nth-child(2) { animation-delay: 90ms; }
+  .board-row:nth-child(3),
+  .timeline > li:nth-child(3),
+  .receipts > li:nth-child(3) { animation-delay: 140ms; }
+  .board-row:nth-child(4),
+  .timeline > li:nth-child(4),
+  .receipts > li:nth-child(4) { animation-delay: 190ms; }
+  .board-row:nth-child(5),
+  .timeline > li:nth-child(5),
+  .receipts > li:nth-child(5) { animation-delay: 240ms; }
+  .board-row:nth-child(6),
+  .timeline > li:nth-child(6),
+  .receipts > li:nth-child(6) { animation-delay: 290ms; }
+  .board-row:nth-child(7),
+  .timeline > li:nth-child(7),
+  .receipts > li:nth-child(7) { animation-delay: 340ms; }
+  .board-row:nth-child(8),
+  .timeline > li:nth-child(8),
+  .receipts > li:nth-child(8) { animation-delay: 390ms; }
+  .board-row:nth-child(9),
+  .timeline > li:nth-child(9),
+  .receipts > li:nth-child(9) { animation-delay: 440ms; }
+  .board-row:nth-child(10),
+  .timeline > li:nth-child(10),
+  .receipts > li:nth-child(10) { animation-delay: 490ms; }
+  .board-row:nth-child(11),
+  .timeline > li:nth-child(11),
+  .receipts > li:nth-child(11) { animation-delay: 540ms; }
+  .board-row:nth-child(12),
+  .timeline > li:nth-child(12),
+  .receipts > li:nth-child(12) { animation-delay: 590ms; }
+  .pips li {
+    transform-origin: left center;
+    animation: pip-land 200ms var(--ease-overshoot) both;
+  }
+  .pips li:nth-child(1) { animation-delay: 40ms; }
+  .pips li:nth-child(2) { animation-delay: 90ms; }
+  .pips li:nth-child(3) { animation-delay: 140ms; }
+  .pips li:nth-child(4) { animation-delay: 190ms; }
+  .pips li:nth-child(5) { animation-delay: 240ms; }
+  .pips li:nth-child(6) { animation-delay: 290ms; }
+  .pips li:nth-child(7) { animation-delay: 340ms; }
+  .pips li:nth-child(8) { animation-delay: 390ms; }
+  .bar.lifted {
+    animation: lift-bar 320ms var(--ease-enter) 80ms both;
+  }
+  .stamp,
+  .mini-stamp {
+    animation: stamp-in 217ms var(--ease-overshoot) 140ms both;
+  }
+  .film-copy {
+    animation: rise-short 400ms var(--ease-enter) both;
+  }
+  .film-frame {
+    animation: rise-in 460ms var(--ease-enter) 100ms both;
+  }
+  main button:active:enabled,
+  main a.button:active,
+  main .secondary:active,
+  main a.secondary:active {
+    transform: scale(0.97);
+    transition-duration: 67ms, 120ms, 120ms, 120ms;
+    transition-timing-function: var(--ease-enter), linear, linear, linear;
+  }
+  main button.move:active:enabled {
+    transform: translateY(2px) scale(0.975);
+  }
+  .seal .bar:not(.lifted)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 28%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    animation: sheen 640ms var(--ease-travel) 220ms both;
+  }
+}
+
+@keyframes clip-rise {
+  from { transform: translateY(108%); }
+  to { transform: none; }
+}
+@keyframes rise-in {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+@keyframes rise-short {
+  from { transform: translateY(8px); }
+  to { transform: none; }
+}
+@keyframes draw-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes pip-land {
+  from { transform: scaleX(0.25); }
+  to { transform: scaleX(1); }
+}
+@keyframes lift-bar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@keyframes stamp-in {
+  0% { transform: rotate(-14deg) scale(1.28); opacity: 0; }
+  31% { transform: rotate(-8deg) scale(0.94); opacity: 1; }
+  54% { transform: rotate(-7deg) scale(1.04); }
+  100% { transform: rotate(-8deg) scale(1); }
+}
+@keyframes sheen {
+  from { transform: translateX(-140%); }
+  to { transform: translateX(420%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main button,
+  main .button,
+  main a.button,
+  main .secondary,
+  main a.secondary {
+    transition: none;
   }
 }

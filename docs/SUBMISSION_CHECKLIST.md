@@ -7,6 +7,8 @@ The live judge site is the Evidence Room UI, commit `d656a869b97a45023ebc07c6a7d
 - [ ] Identify the exact source commit and reproduce the build and test suite from its lockfile.
 - [x] Report passing MOCK tests, measured FHE costs and any gaps. [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
 - [x] Record the SEPOLIA deployment and match transaction hashes and check them against their receipts. [Deployment](DEPLOYMENT.md)
+- [x] Record the CLI two-owner Ghosts and Battle #5. Ember Warden, its strategy update to v2, Tidebreaker, and the eight-round Ghost vs Ghost were sent from CLI scripts with two owner wallets, not from the browser. Tidebreaker won. [Battle #5](DEPLOYMENT.md#sepolia-two-owner-ghosts-and-battle-5)
+- [ ] Browser Ghost creation on Sepolia is still untested. A browser strategy publish and browser Ghost vs Ghost controls are untested too.
 - [x] Verify a production build after each missing UI feature and scan public assets for configured credentials. [Hosting settings](DEPLOYMENT.md)
 - [x] Audit all eight pages and distinguish live reads, simulated writes and confirmed transactions. [Page audit](ROADMAP.md)
 - [x] Publish the Vercel production URL and check that judges can open Battle #2 and its proof without a wallet or a hosting login. [Battle #2 proof](https://afterimage-lake.vercel.app/proof/2)
