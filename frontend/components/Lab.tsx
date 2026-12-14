@@ -6,6 +6,7 @@ import { useZamaSDK } from "@zama-fhe/react-sdk";
 import { abi, gameAddress } from "../lib/game";
 import { Guard } from "./Wallet";
 import PrivateSession from "./PrivateSession";
+import Seal from "./Seal";
 import { useGameTx } from "./useGameTx";
 const actions = ["Strike", "Heavy", "Shield", "Charge"];
 const conditions = [
@@ -52,6 +53,11 @@ function Builder({ ghost }: Props) {
   if (ghost && !revealed)
     return (
       <div className="panel">
+        <Seal
+          kicker="Strategy sealed"
+          cipher="condition · threshold · action"
+          foot="Decrypt to read these rules on this device."
+        />
         <button
           disabled={tx.busy}
           onClick={() =>
@@ -237,7 +243,11 @@ function Builder({ ghost }: Props) {
       )}
     </form>
     <aside className="dossier" aria-label="Strategy draft">
-      <p className="label">Draft on this device</p>
+      <Seal
+        kicker="Draft on this device"
+        cipher="Not sealed yet"
+        lifted
+      />
       <ol>
         {rules.map(([c, t, a], i) => (
           <li key={i}>

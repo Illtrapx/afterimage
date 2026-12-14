@@ -1,6 +1,8 @@
 import Link from "next/link";
+import ClipHeading from "../../components/ClipHeading";
 import DecisionGuide from "../../components/DecisionGuide";
 import GhostDuel from "../../components/GhostDuel";
+import Seal from "../../components/Seal";
 import { Guard } from "../../components/Wallet";
 import { readIds, registrySnapshot } from "../../lib/registry";
 
@@ -23,11 +25,17 @@ export default async function GhostBattles() {
     .reverse();
   return (
     <section className="page">
-      <h1>Ghost vs Ghost</h1>
+      <ClipHeading lines={["Ghost vs Ghost"]} />
       <p className="sub">
         Pair two Ghosts from different owners. Either one can be offline.
         Anyone can step the match through all eight rounds.
       </p>
+      <Seal
+        className="seal-inline"
+        kicker="Still sealed"
+        cipher="both strategies"
+        foot="A verified result can be published. The rules cannot."
+      />
       <div className="split-page">
         <div>
           <h2>Start a match</h2>
@@ -53,6 +61,9 @@ export default async function GhostBattles() {
                         "Finalized",
                       ][b.status]
                     }
+                    {b.status === 3 ? (
+                      <span className="mini-stamp">Verified</span>
+                    ) : null}
                   </span>
                 </li>
               ))}

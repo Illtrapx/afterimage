@@ -84,3 +84,17 @@ All 11 receipts succeeded on Sepolia. Each round used 119 executor events and 3,
 | Round 8 | [0xdf7ac55dd29261f09215ba4a32b93d2717ae17d678b151fa58d180f554e3ba21](https://sepolia.etherscan.io/tx/0xdf7ac55dd29261f09215ba4a32b93d2717ae17d678b151fa58d180f554e3ba21) | 12315159 | 3582109 | 119 | 5419448 | 1085000 |
 | Request result | [0x9c9d34e60b6fe62bd8f1c55a9219103ff596bccb936cf09d7b6a2185f71cb363](https://sepolia.etherscan.io/tx/0x9c9d34e60b6fe62bd8f1c55a9219103ff596bccb936cf09d7b6a2185f71cb363) | 12315161 | 527305 | 7 | 228096 | 169000 |
 | Finalize result | [0x9c4d2984149d055403bb34e846545b3c71780789e4349b2914bd1868f6ec01dc](https://sepolia.etherscan.io/tx/0x9c4d2984149d055403bb34e846545b3c71780789e4349b2914bd1868f6ec01dc) | 12315162 | 490563 | 0 | 0 | 0 |
+
+## SEPOLIA two-owner Ghosts and Battle #5
+
+These four transactions were sent from CLI scripts with two owner wallets. They were not sent from the browser UI. Browser Ghost creation, a browser strategy publish, and browser Ghost vs Ghost controls are still untested on Sepolia.
+
+| Step | What happened | Transaction | Block |
+| --- | --- | --- | ---: |
+| Create Ghost #2 | Owner `0x37F6904834384cB9a8FAF5BDd69b60794ed9040a` registered Ember Warden | [0x49052341986f1cbad337873d6e937fead3d1f78a635ba98bba9baeec03068e8a](https://sepolia.etherscan.io/tx/0x49052341986f1cbad337873d6e937fead3d1f78a635ba98bba9baeec03068e8a) | 12336193 |
+| Update Ghost #2 | Ember Warden strategy became version 2 | [0xddf2813abfed3bcc01448ac7662ff9d95ce34c8222e21d1c02d879127408318f](https://sepolia.etherscan.io/tx/0xddf2813abfed3bcc01448ac7662ff9d95ce34c8222e21d1c02d879127408318f) | 12336194 |
+| Create Ghost #3 | Owner `0x5A927515944E8514Da8FDD787f02b93A6eC83D54` registered Tidebreaker | [0x44b712ca57b0bc9ae6bdfd2942d9b531d8851ef47662edb7a4dff0b36490847a](https://sepolia.etherscan.io/tx/0x44b712ca57b0bc9ae6bdfd2942d9b531d8851ef47662edb7a4dff0b36490847a) | 12336195 |
+| Create Battle #5 | Ghost vs Ghost, Ember Warden v2 against Tidebreaker v1 | [0xc46a1e200b96bbd44168f273a5039a675e7edd68544c61d87acf6b324890418a](https://sepolia.etherscan.io/tx/0xc46a1e200b96bbd44168f273a5039a675e7edd68544c61d87acf6b324890418a) | 12336196 |
+| Finalize Battle #5 | Eight rounds, then a verified decryption proof. Tidebreaker, the right-side Ghost, won | [0x29da4fde13f1802dfbba712bd5aa224b176d73f3967ea97a6bcc1e801030697b](https://sepolia.etherscan.io/tx/0x29da4fde13f1802dfbba712bd5aa224b176d73f3967ea97a6bcc1e801030697b) | 12336264 |
+
+Battle #5 is public at [/battle/5](https://afterimage-lake.vercel.app/battle/5) and [/proof/5](https://afterimage-lake.vercel.app/proof/5). Gas, executor events, and calculated HCU for this autonomous match are not in the table above. The receipts do not include a directly metered HCU total.

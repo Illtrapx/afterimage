@@ -1,5 +1,7 @@
 import Link from "next/link";
+import ClipHeading from "../components/ClipHeading";
 import Portrait from "../components/Portrait";
+import Seal from "../components/Seal";
 import { chain, game } from "../lib/chain";
 import { readIds } from "../lib/registry";
 
@@ -49,13 +51,11 @@ export default async function Home() {
             "Ethereum Sepolia · Chain 11155111"
           )}
         </p>
-        <h1>
-          Write a fighter.
-          <br />
-          Let it fight in the dark.
-        </h1>
+        <ClipHeading
+          lines={["Write a fighter.", "Let it fight in the dark."]}
+        />
         <div className="hero-row">
-        <div>
+        <div className="hero-copy">
           <hr className="mark" />
           <p className="lead">
             Pick three rules and a fallback. Anyone can fight your Ghost while
@@ -71,7 +71,7 @@ export default async function Home() {
             </Link>
           </div>
         </div>
-        <div className="pair">
+        <div className="hero-stage">
           <figure className="side-player">
             <Portrait kind="challenger" />
             <figcaption>
@@ -79,6 +79,11 @@ export default async function Home() {
               Submits each move
             </figcaption>
           </figure>
+          <Seal
+            kicker="Sealed move"
+            cipher="euint8 · sealed"
+            foot="Covered until verified."
+          />
           <figure className="side-ghost">
             <Portrait kind="ghost" />
             <figcaption>
@@ -124,6 +129,36 @@ export default async function Home() {
           </p>
         </li>
       </ol>
+      <section className="film" aria-labelledby="film-title">
+        <div className="film-copy">
+          <p className="kicker">Ten seconds</p>
+          <ClipHeading
+            as="h2"
+            id="film-title"
+            lines={["From a sealed move", "to a public result."]}
+            delay={0}
+          />
+          <p className="sub">
+            The film follows one ciphertext. Battle #2 ends with Night Signal,
+            block 12315162. Battle #5 ends with Tidebreaker, block 12336264.
+          </p>
+        </div>
+        <figure className="film-frame">
+          <video
+            poster="/film/poster.jpg"
+            controls
+            preload="metadata"
+            playsInline
+            aria-labelledby="film-title"
+          >
+            <source src="/film/launch.webm" type="video/webm" />
+            <source src="/film/launch.mp4" type="video/mp4" />
+          </video>
+          <figcaption className="film-caption">
+            Launch film, ten seconds. Press play for sound.
+          </figcaption>
+        </figure>
+      </section>
     </>
   );
 }

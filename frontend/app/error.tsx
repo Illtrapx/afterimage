@@ -7,7 +7,11 @@ export default function ErrorPage({
 }) {
   return (
     <section className="page">
-      <h1>Connection interrupted</h1>
+      <h1>
+        <span className="clip">
+          <span>Connection interrupted</span>
+        </span>
+      </h1>
       <p className="sub">
         Sepolia data could not be loaded. Check your connection and retry.
       </p>

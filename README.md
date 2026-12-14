@@ -73,6 +73,9 @@ The owner can decrypt their own strategy. A fighter can decrypt their own health
 | Contract | `0xB98cbFb3F9170B7DeEbBEc7f2d749f2943404466`, block 12291021, gas 19,900,786 | [Deployment receipt](https://sepolia.etherscan.io/tx/0x7a8fc42e43a3dea8d8fd9dd279a64afb6cb29eca886d18e62345a05ddce3779f) |
 | Battle #1 | CLI Player vs Ghost. Challenger win. Finalized at block 12291042, gas 490,518 | [Finalization](https://sepolia.etherscan.io/tx/0x9c976b30a71153843cc3b76a4ec41a7d10afa24cdf4f97d1c530e9890a5e0987) · [Proof](https://afterimage-lake.vercel.app/proof/1) |
 | Battle #2 | Hosted Player vs Ghost. Night Signal wins. Finalized at block 12315162, gas 490,563. Each round: 3,581,859–3,582,109 gas, 119 executor events, calculated HCU 5,419,448, depth 1,085,000 | [Finalization](https://sepolia.etherscan.io/tx/0x9c4d2984149d055403bb34e846545b3c71780789e4349b2914bd1868f6ec01dc) · [Proof](https://afterimage-lake.vercel.app/proof/2) |
+| Ghost #2 | CLI, not the browser. Ember Warden, owner `0x37F6904834384cB9a8FAF5BDd69b60794ed9040a`, block 12336193. Strategy updated to v2 in the next block | [Create](https://sepolia.etherscan.io/tx/0x49052341986f1cbad337873d6e937fead3d1f78a635ba98bba9baeec03068e8a) · [Update](https://sepolia.etherscan.io/tx/0xddf2813abfed3bcc01448ac7662ff9d95ce34c8222e21d1c02d879127408318f) |
+| Ghost #3 | CLI, not the browser. Tidebreaker, owner `0x5A927515944E8514Da8FDD787f02b93A6eC83D54`, block 12336195 | [Create](https://sepolia.etherscan.io/tx/0x44b712ca57b0bc9ae6bdfd2942d9b531d8851ef47662edb7a4dff0b36490847a) |
+| Battle #5 | CLI two-owner Ghost vs Ghost. Ember Warden v2 vs Tidebreaker v1. Eight rounds. Tidebreaker won. Finalized at block 12336264 with a verified decryption proof. Browser Ghost creation is still untested | [Finalization](https://sepolia.etherscan.io/tx/0x29da4fde13f1802dfbba712bd5aa224b176d73f3967ea97a6bcc1e801030697b) · [Battle](https://afterimage-lake.vercel.app/battle/5) · [Proof](https://afterimage-lake.vercel.app/proof/5) |
 | MOCK | 19 passing tests covering ownership, both battle modes, combat edges, and proof rejection | [Test matrix](docs/ROADMAP.md) |
 
 Every Sepolia step, with gas, executor events, and calculated HCU, is in [Deployment](docs/DEPLOYMENT.md). The contract split, the one-round transaction limit, and the measured HCU ceiling are in [Architecture](docs/ARCHITECTURE.md).
@@ -113,6 +116,7 @@ test/                           Hardhat mock suite
 deploy/                         deployment script
 scripts/sepolia-match.mjs       CLI match runner
 frontend/                       Next.js site
+media/launch-film/              ten-second film project
 docs/                           design, evidence, and the judge walkthrough
 ```
 
